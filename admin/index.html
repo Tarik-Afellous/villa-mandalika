@@ -8091,7 +8091,9 @@ function renderContractsList(b){
       const blob = base64ToBlob(ct.pdfBase64, "application/pdf");
       currentContractBlob = blob;
       currentContractFileName = ct.filename || "contrat.pdf";
-      const clientName = ($("bk_title") ? $("bk_title").value : "").trim() || "Client";
+      const rawName = ($("bk_title") ? $("bk_title").value : "").trim().split("—")[0].trim();
+      const nameParts = rawName.split(/\s+/);
+      const clientName = nameParts.length > 1 ? nameParts[1] : nameParts[0] || "Client";
       const clientEmail = ($("bk_email") ? $("bk_email").value : "").trim();
       const rawD = $("bk_dateDebut") ? $("bk_dateDebut").value : "";
       const rawF = $("bk_dateFin") ? $("bk_dateFin").value : "";
