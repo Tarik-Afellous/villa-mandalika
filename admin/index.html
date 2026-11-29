@@ -1563,6 +1563,28 @@
             <div class="heading-1" style="margin:8px 0 0">Contrats joints</div>
             <div id="bk_contractsBox" style="display:flex;flex-direction:column;gap:6px;font-size:13px"></div>
 
+            <div id="bk_mailPanel" hidden style="margin-top:10px;padding:14px;background:var(--sunk,#f8f8f8);border:2px solid var(--accent2,#b8924c);border-radius:8px;display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <strong style="color:var(--accent2,#b8924c);font-size:13px">📧 Envoyer le contrat par e-mail</strong>
+                <button type="button" class="ghost" id="bk_mailClose" style="padding:2px 8px;font-size:14px">×</button>
+              </div>
+              <div>
+                <label style="font-size:10px;color:var(--muted);letter-spacing:1px">Destinataire</label>
+                <input type="email" id="bk_mailTo" style="width:100%;padding:6px 8px;border:1px solid var(--line,#ddd);border-radius:6px;font-size:12px">
+              </div>
+              <div>
+                <label style="font-size:10px;color:var(--muted);letter-spacing:1px">Objet</label>
+                <input type="text" id="bk_mailSubject" style="width:100%;padding:6px 8px;border:1px solid var(--line,#ddd);border-radius:6px;font-size:12px">
+              </div>
+              <div>
+                <label style="font-size:10px;color:var(--muted);letter-spacing:1px">Message</label>
+                <textarea id="bk_mailBody" style="width:100%;min-height:140px;padding:8px;border:1px solid var(--line,#ddd);border-radius:6px;font-size:12px;line-height:1.5;resize:vertical;font-family:inherit"></textarea>
+              </div>
+              <div id="bk_mailAttach" style="font-size:11px;color:var(--muted);font-style:italic"></div>
+              <button type="button" class="primary" id="bk_mailSendBtn" style="padding:10px 14px;font-size:13px">📨 Envoyer par Gmail</button>
+              <div id="bk_mailStatus" style="font-size:12px;display:none"></div>
+            </div>
+
             <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:8px;align-items:center">
               <button type="button" class="ghost" id="bk_deleteBtn" style="padding:8px 14px;font-size:13px;color:var(--err);border-color:var(--err);display:none">🗑 Supprimer</button>
               <div style="display:flex;gap:8px;flex-wrap:wrap">
