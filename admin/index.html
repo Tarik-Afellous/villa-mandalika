@@ -8091,10 +8091,10 @@ function renderContractsList(b){
       const blob = base64ToBlob(ct.pdfBase64, "application/pdf");
       currentContractBlob = blob;
       currentContractFileName = ct.filename || "contrat.pdf";
-      const clientName = ($("title") ? $("title").value : "").trim() || "Client";
-      const clientEmail = ($("email") ? $("email").value : "").trim();
-      const dateD = $("start") ? $("start").value : "";
-      const dateF = $("end") ? $("end").value : "";
+      const clientName = ($("bk_title") ? $("bk_title").value : "").trim() || "Client";
+      const clientEmail = ($("bk_email") ? $("bk_email").value : "").trim();
+      const dateD = $("bk_dateDebut") ? $("bk_dateDebut").value : "";
+      const dateF = $("bk_dateFin") ? $("bk_dateFin").value : "";
       const subject = "Contrat de location — Villa Mandalika" + (dateD ? " — " + dateD + (dateF ? " au " + dateF : "") : "");
       const body = "Bonjour " + clientName.split(" ")[0] + ",\n\n" +
         "Veuillez trouver ci-joint votre contrat de location pour la Villa Mandalika" +
