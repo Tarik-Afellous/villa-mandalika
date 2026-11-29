@@ -8156,6 +8156,28 @@ $("closeBookingModal").addEventListener("click", () => $("bookingModal").style.d
 // Le modal doit être au niveau body pour s'afficher depuis n'importe quelle section
 document.body.appendChild($("bookingModal"));
 
+$("bk_mailClose").addEventListener("click", () => { $("bk_mailPanel").hidden = true; });
+$("bk_mailSendBtn").addEventListener("click", async () => {
+  const to = $("bk_mailTo").value.trim();
+  const subject = $("bk_mailSubject").value.trim();
+  const body = $("bk_mailBody").value.trim();
+  if(!to){ alert("Veuillez saisir une adresse e-mail."); return; }
+  if(typeof sendCustomMail !== "function"){ alert("L'envoi par Gmail n'est pas configuré. Allez dans Réglages → Envoi par Gmail."); return; }
+  $("bk_mailSendBtn").disabled = true;
+  $("bk_mailSendBtn").textContent = "⏳ Envoi en cours…";
+  try {
+    const ok = await sendCustomMail({ to, subject, body, attachmentBlob: currentContractBlob, attachmentName: currentContractFileName || "contrat.pdf" });
+    if(ok){
+      $("bk_mailStatus").style.display = "";
+      $("bk_mailStatus").style.color = "var(--ok,#16a34a)";
+      $("bk_mailStatus").textContent = "✅ E-mail envoyé avec succès à " + to;
+      setTimeout(() => { $("bk_mailPanel").hidden = true; $("bk_mailStatus").style.display = "none"; }, 4000);
+    }
+  } catch(e){ alert("Erreur : " + e.message); }
+  $("bk_mailSendBtn").disabled = false;
+  $("bk_mailSendBtn").textContent = "📨 Envoyer par Gmail";
+});
+
 // Pour une visite ou un ménage : une seule date (pas de date de fin). Pour un blocage / une note : on garde 2 dates.
 function isSingleDayType(t){ return t === "visite" || t === "menage"; }
 function refreshBkDateUI(){
