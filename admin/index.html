@@ -8109,6 +8109,8 @@ function addPayRow(p){
 $("bk_addPay").addEventListener("click", () => addPayRow());
 $("addBookingBtn").addEventListener("click", () => openBookingModal(null));
 $("closeBookingModal").addEventListener("click", () => $("bookingModal").style.display = "none");
+// Le modal doit être au niveau body pour s'afficher depuis n'importe quelle section
+document.body.appendChild($("bookingModal"));
 
 // Pour une visite ou un ménage : une seule date (pas de date de fin). Pour un blocage / une note : on garde 2 dates.
 function isSingleDayType(t){ return t === "visite" || t === "menage"; }
