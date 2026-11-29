@@ -8061,9 +8061,38 @@ function renderContractsList(b){
       '</div>' +
       '<button type="button" class="ghost" data-action="view" style="padding:4px 10px;font-size:12px">👁️ Voir</button>' +
       '<button type="button" class="ghost" data-action="dl" style="padding:4px 10px;font-size:12px">📥 DL</button>' +
+      '<button type="button" class="ghost" data-action="mail" style="padding:4px 10px;font-size:12px;background:rgba(184,146,76,0.15);border-color:var(--accent2);color:var(--accent2)">📧 Envoyer</button>' +
       '<button type="button" class="ghost" data-action="rm" style="padding:4px 8px;font-size:14px;color:var(--err);border-color:var(--err)" title="Retirer">×</button>';
     row.querySelector('[data-action=view]').addEventListener("click", () => openContractInTab(ct));
     row.querySelector('[data-action=dl]').addEventListener("click", () => downloadContract(ct));
+    row.querySelector('[data-action=mail]').addEventListener("click", () => {
+      const blob = base64ToBlob(ct.pdfBase64, "application/pdf");
+      currentContractBlob = blob;
+      currentContractFileName = ct.filename || "contrat.pdf";
+      const clientName = ($("title") ? $("title").value : "").trim() || "Client";
+      const clientEmail = ($("email") ? $("email").value : "").trim();
+      const dateD = $("start") ? $("start").value : "";
+      const dateF = $("end") ? $("end").value : "";
+      const subject = "Contrat de location — Villa Mandalika" + (dateD ? " — " + dateD + (dateF ? " au " + dateF : "") : "");
+      const body = "Bonjour " + clientName.split(" ")[0] + ",\n\n" +
+        "Veuillez trouver ci-joint votre contrat de location pour la Villa Mandalika" +
+        (dateD ? " du " + dateD + (dateF ? " au " + dateF : "") : "") + ".\n\n" +
+        "Merci de nous le retourner signé par e-mail ou WhatsApp.\n\n" +
+        "Cordialement,\nVilla Mandalika\n06 61 05 96 20";
+      $("bookingModal").style.display = "none";
+      if(typeof showInlineMailPreview === "function"){
+        showInlineMailPreview({
+          mode: "gmail",
+          title: "📧 Envoyer le contrat au client",
+          to: clientEmail,
+          subject: subject,
+          body: body,
+          attachInfo: "📎 " + (ct.filename || "contrat.pdf")
+        });
+      } else {
+        alert("L'envoi par Gmail n'est pas configuré. Allez dans Réglages → Envoi par Gmail.");
+      }
+    });
     row.querySelector('[data-action=rm]').addEventListener("click", () => {
       if(!confirm("Retirer ce contrat de la réservation ?")) return;
       b.contracts.splice(idx, 1);
