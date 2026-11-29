@@ -8091,6 +8091,17 @@ function renderContractsList(b){
       const blob = base64ToBlob(ct.pdfBase64, "application/pdf");
       currentContractBlob = blob;
       currentContractFileName = ct.filename || "contrat.pdf";
+      if(ct.formSnapshot){
+        const s = ct.formSnapshot;
+        currentContractData = {
+          nom: (s.nom||"") + (s.prenom ? " " + s.prenom : ""),
+          adresse: s.adresse, cni: s.cni, telephone: s.telephone, email: s.email,
+          date_debut: s.dateDebut, date_fin: s.dateFin,
+          heure_debut: b.heureDebut || "", heure_fin: b.heureFin || "",
+          personnes_jour: s.nbPersonnes, personnes_nuit: s.nbPersonnes,
+          total: b.montantTotal || "", date_signature: ct.generatedAt ? ct.generatedAt.split("T")[0] : ""
+        };
+      }
       const rawName = ($("bk_title") ? $("bk_title").value : "").trim().split("—")[0].trim();
       const nameParts = rawName.split(/\s+/);
       const clientName = nameParts.length > 1 ? nameParts[1] : nameParts[0] || "Client";
