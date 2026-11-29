@@ -8101,19 +8101,12 @@ function renderContractsList(b){
         (dateD ? " du " + dateD + (dateF ? " au " + dateF : "") : "") + ".\n\n" +
         "Merci de nous le retourner signé par e-mail ou WhatsApp.\n\n" +
         "Cordialement,\nVilla Mandalika\n06 61 05 96 20";
-      $("bookingModal").style.display = "none";
-      if(typeof showInlineMailPreview === "function"){
-        showInlineMailPreview({
-          mode: "gmail",
-          title: "📧 Envoyer le contrat au client",
-          to: clientEmail,
-          subject: subject,
-          body: body,
-          attachInfo: "📎 " + (ct.filename || "contrat.pdf")
-        });
-      } else {
-        alert("L'envoi par Gmail n'est pas configuré. Allez dans Réglages → Envoi par Gmail.");
-      }
+      $("bk_mailTo").value = clientEmail;
+      $("bk_mailSubject").value = subject;
+      $("bk_mailBody").value = body;
+      $("bk_mailAttach").textContent = "📎 " + (ct.filename || "contrat.pdf");
+      $("bk_mailPanel").hidden = false;
+      $("bk_mailPanel").scrollIntoView({ behavior: "smooth", block: "center" });
     });
     row.querySelector('[data-action=rm]').addEventListener("click", () => {
       if(!confirm("Retirer ce contrat de la réservation ?")) return;
