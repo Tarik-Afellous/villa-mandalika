@@ -8308,6 +8308,16 @@ $("bk_useForContractBtn").addEventListener("click", () => {
   }
   const b = bookings.find(x => x.id === editingId);
   if(!b) return;
+  b.title = $("bk_title").value.trim() || b.title;
+  b.dateDebut = $("bk_dateDebut").value || b.dateDebut;
+  b.dateFin = isSingleDayType($("bk_type").value) ? $("bk_dateDebut").value : ($("bk_dateFin").value || b.dateFin);
+  b.heureDebut = $("bk_heureDebut").value || b.heureDebut;
+  b.heureFin = $("bk_heureFin").value || b.heureFin;
+  b.email = $("bk_email").value.trim() || b.email;
+  b.telephone = $("bk_telephone").value.trim() || b.telephone;
+  b.nbPersonnes = parseInt($("bk_nbPersonnes").value) || b.nbPersonnes;
+  b.montantTotal = parseFloat($("bk_montantTotal").value) || b.montantTotal;
+  saveBookings();
   // Pré-remplir le formulaire principal (toujours écraser pour ne pas garder les données d'une autre résa)
   $("nom").value = b.title || "";
   $("email").value = b.email || "";
