@@ -4711,8 +4711,11 @@ $("genBtn").addEventListener("click", () => {
         if(typeof wipEnd === "function") wipEnd();
         return;
       }
-      // Attache aussi à la réservation liée (toujours en parallèle, comme avant)
-      pdfDocGen.getBase64(b64 => {
+      // Attache aussi à la réservation liée — on convertit le blob en base64
+      // (pdfDocGen.getBase64 ne se déclenche plus après getBlob sur le même doc)
+      const _frSave = new FileReader();
+      _frSave.onload = () => {
+        const b64 = String(_frSave.result).split(",")[1] || "";
         let b;
         // Cas 1 : booking déjà lié → on attache à celui-ci
         if(linkedBookingId){
