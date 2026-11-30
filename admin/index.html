@@ -4737,9 +4737,15 @@ $("genBtn").addEventListener("click", () => {
           bookings.push(b);
         }
         // Attache le PDF au booking (existant ou nouvellement créé).
-        // Anti-doublon : on retire les brouillons (draft) ET tout contrat portant
-        // déjà ce nom de fichier → régénérer REMPLACE au lieu de dupliquer.
-        b.contracts = (b.contracts || []).filter(c => c && !c.isDraft && c.filename !== fileName);
+        // Anti-doublon : on retire les brouillons (draft), le contrat au même nom
+        // de fichier, ET tout ancien contrat non_signe « Contrat_… » (les dates
+        // changent → le nom change → l'ancien restait sinon).
+        b.contracts = (b.contracts || []).filter(c => {
+          if(!c || c.isDraft) return false;
+          if(c.filename === fileName) return false;
+          if(c.type === "non_signe" && c.filename && /^Contrat[_\s-]/i.test(c.filename)) return false;
+          return true;
+        });
         b.contracts.push({
           id: "ct_" + Date.now().toString(36),
           type: "non_signe",
