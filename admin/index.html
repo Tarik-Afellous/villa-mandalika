@@ -4668,7 +4668,12 @@ $("genBtn").addEventListener("click", () => {
               const _fr = new FileReader();
               _fr.onload = () => {
                 const _b64 = String(_fr.result).split(",")[1] || "";
-                _bkRef.contracts = (_bkRef.contracts || []).filter(c => c && !c.isDraft && c.filename !== fileName);
+                _bkRef.contracts = (_bkRef.contracts || []).filter(c => {
+                  if(!c || c.isDraft) return false;
+                  if(c.filename === fileName) return false;
+                  if(c.type === "non_signe" && c.filename && /^Contrat[_\s-]/i.test(c.filename)) return false;
+                  return true;
+                });
                 _bkRef.contracts.push({
                   id: "ct_" + Date.now().toString(36),
                   type: "non_signe",
@@ -4765,6 +4770,7 @@ $("genBtn").addEventListener("click", () => {
         }));
         b.total = data.total || "";
         b.solde = data.solde || "";
+        saveBookings();
         if(kbisFileData){
           const kbisName = "Kbis_" + (data.societe || "societe") + "_" + kbisFileData.name;
           b.contracts = b.contracts.filter(c => c && c.filename !== kbisName);
@@ -4782,7 +4788,7 @@ $("genBtn").addEventListener("click", () => {
           const edlFileName = `EtatDesLieux_Villa-Mandalika_${safeName}_${data.date_debut.replace(/\//g,"-")}.pdf`;
           const edlPdf = pdfMake.createPdf(edlDef);
           edlPdf.getBase64(edlB64 => {
-            b.contracts = b.contracts.filter(c => c && c.filename !== edlFileName);
+            b.contracts = b.contracts.filter(c => c && c.filename !== edlFileName && c.type !== "etat_des_lieux");
             b.contracts.push({
               id: "ct_edl_" + Date.now().toString(36),
               type: "etat_des_lieux",
