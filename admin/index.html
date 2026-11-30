@@ -4825,7 +4825,8 @@ $("genBtn").addEventListener("click", () => {
           : "✅ Contrat + état des lieux générés et joints à la réservation.", "ok");
         linkedBookingId = null;
         if(typeof wipEnd === "function") wipEnd();
-      });
+      };
+      _frSave.readAsDataURL(blob);
     });
   }catch(err){
     console.error(err);
