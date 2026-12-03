@@ -12600,7 +12600,7 @@ function exitClientMode(){
         personnesEvenement: d.personnes_evenement,
         heureEvenementDebut: d.heure_evenement_debut, heureEvenementFin: d.heure_evenement_fin,
         extras: d.extras, totalExtras: d.total_extras,
-        swiklyLink: d.swikly_link,
+        cautionLink: d.caution_link,
         societe: d.societe, societeForme: d.societeForme, societeSiret: d.societeSiret,
         societeAdresse: d.societeAdresse, societeTva: d.societeTva,
         montantMode: d.montant_mode, bailleur: d.bailleur, rib: d.rib
@@ -13429,11 +13429,12 @@ function buildCloudPayload(){
     contracts_lib: (typeof loadContractsLibrary === "function") ? loadContractsLibrary() : [],
     settings: {
       vision_model: localStorage.getItem("stevents_vision_model") || null,
-      swikly: {
-        userId: localStorage.getItem(SWK_USER) || null,
-        env: localStorage.getItem(SWK_ENV) || null,
-        amount: localStorage.getItem(SWK_AMOUNT) || null,
-        lang: localStorage.getItem(SWK_LANG) || null
+      mypos: {
+        sid: localStorage.getItem(MPS_SID) || null,
+        wallet: localStorage.getItem(MPS_WALLET) || null,
+        keyIndex: localStorage.getItem(MPS_KEYIDX) || null,
+        amount: localStorage.getItem(MPS_AMOUNT) || null,
+        lang: localStorage.getItem(MPS_LANG) || null
       },
       ical_url: localStorage.getItem(ICAL_URL_KEY) || null,
       public_url: localStorage.getItem(PUBLIC_URL_KEY) || null,
@@ -15836,7 +15837,7 @@ function openContractPreview(blob, fileName, data, mode){
         personnesEvenement: d.personnes_evenement,
         heureEvenementDebut: d.heure_evenement_debut, heureEvenementFin: d.heure_evenement_fin,
         extras: d.extras, totalExtras: d.total_extras,
-        swiklyLink: d.swikly_link,
+        cautionLink: d.caution_link,
         societe: d.societe, societeForme: d.societeForme, societeSiret: d.societeSiret,
         societeAdresse: d.societeAdresse, societeTva: d.societeTva,
         montantMode: d.montant_mode, bailleur: d.bailleur, rib: d.rib
@@ -15905,7 +15906,7 @@ function openContractPreview(blob, fileName, data, mode){
         personnesEvenement: d.personnes_evenement,
         heureEvenementDebut: d.heure_evenement_debut, heureEvenementFin: d.heure_evenement_fin,
         extras: d.extras, totalExtras: d.total_extras,
-        swiklyLink: d.swikly_link,
+        cautionLink: d.caution_link,
         societe: d.societe, societeForme: d.societeForme, societeSiret: d.societeSiret,
         societeAdresse: d.societeAdresse, societeTva: d.societeTva,
         montantMode: d.montant_mode, bailleur: d.bailleur, rib: d.rib
@@ -16648,7 +16649,7 @@ async function sendCustomMail({ to, subject, body, signUrl, attachmentBlob, atta
         personnesEvenement: d.personnes_evenement,
         heureEvenementDebut: d.heure_evenement_debut, heureEvenementFin: d.heure_evenement_fin,
         extras: d.extras, totalExtras: d.total_extras,
-        swiklyLink: d.swikly_link,
+        cautionLink: d.caution_link,
         societe: d.societe, societeForme: d.societeForme, societeSiret: d.societeSiret,
         societeAdresse: d.societeAdresse, societeTva: d.societeTva,
         montantMode: d.montant_mode, bailleur: d.bailleur, rib: d.rib
@@ -16837,7 +16838,7 @@ async function sendContractViaGmailAPI(){
             personnesEvenement: d.personnes_evenement,
             heureEvenementDebut: d.heure_evenement_debut, heureEvenementFin: d.heure_evenement_fin,
             extras: d.extras, totalExtras: d.total_extras,
-            swiklyLink: d.swikly_link,
+            cautionLink: d.caution_link,
             societe: d.societe, societeForme: d.societeForme, societeSiret: d.societeSiret,
             societeAdresse: d.societeAdresse, societeTva: d.societeTva,
             montantMode: d.montant_mode, bailleur: d.bailleur, rib: d.rib
