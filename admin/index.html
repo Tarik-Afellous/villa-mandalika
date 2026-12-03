@@ -7232,7 +7232,7 @@ function switchTab(tabId){
     const t = e.target;
     if(!t) return;
     // On ignore les champs des onglets qui n'affectent pas le contrat
-    // (devis "dv_*", config interne "swikly/gmail/sync", recherche société, etc.)
+    // (devis "dv_*", config interne "mypos/gmail/sync", recherche société, etc.)
     const id = t.id || "";
     if(/^(dv_|sync|gmail|vision|mypos|ical|gh|prop_|cf_|ue_|ic_|ex_|setup|login|acYear|acFilter|calFilter)/.test(id)) return;
     if(t.closest && (t.closest("#bookingModal") || t.closest("#t-settings") || t.closest('[data-tab="t-quote"]'))) return;
@@ -13515,7 +13515,7 @@ function applyCloudPayload(data){
         // Re-teste la clé restaurée en arrière-plan pour rafraîchir le badge
         if(typeof silentTestVisionKey === "function") setTimeout(silentTestVisionKey, 500);
       }
-      if(s.swikly_secret) localStorage.setItem("stevents_swikly_secret", s.swikly_secret);
+      if(s.mypos_privkey) localStorage.setItem(MPS_PRIVKEY, s.mypos_privkey);
       if(s.gmail_client_id) localStorage.setItem("stevents_gmail_client_id", s.gmail_client_id);
       // gmail_token volontairement non restauré : strictement local par device (cf. buildCloudPayload).
       if(s.gmail_account) localStorage.setItem("stevents_gmail_account", s.gmail_account);
@@ -13541,10 +13541,10 @@ function applyCloudPayload(data){
     if($("ghPat"))   $("ghPat").value = localStorage.getItem(GH_PAT_KEY) || "";
     if($("ghUser"))  $("ghUser").value = localStorage.getItem(GH_USER_KEY) || "";
     if($("visionKey")) $("visionKey").value = localStorage.getItem("stevents_vision_apikey") || "";
-    if($("swiklySecret")) $("swiklySecret").value = localStorage.getItem("stevents_swikly_secret") || "";
+    if($("myposPrivKey")) $("myposPrivKey").value = localStorage.getItem(MPS_PRIVKEY) || "";
     if($("gmailClientId")) $("gmailClientId").value = localStorage.getItem("stevents_gmail_client_id") || "";
     if(typeof refreshVisionUI === "function") refreshVisionUI();
-    if(typeof refreshSwiklyUI === "function") refreshSwiklyUI();
+    if(typeof refreshMyPOSUI === "function") refreshMyPOSUI();
     if(typeof refreshGmailUI === "function") refreshGmailUI();
     if(typeof showGistUrl === "function") showGistUrl();
     if(typeof renderBookings === "function") renderBookings();
