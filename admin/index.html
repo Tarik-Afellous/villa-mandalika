@@ -2479,10 +2479,10 @@
     </div>
   </section>
 
-  <!-- Caution Swikly -->
+  <!-- Caution myPOS -->
   <section class="card">
-    <h2><span class="step">B</span> Caution — Swikly</h2>
-    <p class="hint">Lien Swikly à transmettre au preneur. Laisse vide pour utiliser le lien permanent par défaut. Génère un lien dédié au client manuellement (Swikly) ou automatiquement (API si configurée dans <em>Réglages</em>).</p>
+    <h2><span class="step">B</span> Caution — myPOS</h2>
+    <p class="hint">Lien de pré-autorisation bancaire à transmettre au preneur. Génère un lien dédié au client via la signature RSA locale (myPOS Checkout, configuré dans <em>Réglages</em>).</p>
     <div class="grid">
       <div>
         <label>Montant de la caution (€)</label>
@@ -2501,12 +2501,12 @@
         </div>
       </div>
       <div style="grid-column:1/-1">
-        <label>Lien Swikly pour ce contrat (optionnel)</label>
+        <label>Lien de caution pour ce contrat</label>
         <div style="display:flex;gap:8px;align-items:center">
-          <input type="url" id="swiklyLink" placeholder="https://v2.swik.link/...   (vide = lien par défaut)" style="flex:1">
-          <button type="button" class="ghost" id="swiklyGenBtn" style="padding:8px 14px;font-size:13px;white-space:nowrap" disabled>🔄 Générer via API</button>
+          <input type="url" id="cautionLink" placeholder="Cliquez « Générer » après avoir rempli le formulaire" style="flex:1">
+          <button type="button" class="ghost" id="myposGenBtn" style="padding:8px 14px;font-size:13px;white-space:nowrap" disabled>🔄 Générer via API</button>
         </div>
-        <div class="ocr-status" id="swiklyStatus"></div>
+        <div class="ocr-status" id="myposStatus"></div>
       </div>
     </div>
   </section>
