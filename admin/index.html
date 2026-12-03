@@ -11720,7 +11720,7 @@ function isContractMail(item){
   const subj = (item.subject || "").toLowerCase();
   const from = (item.from || "").toLowerCase();
   // Liste noire d'expéditeurs automatiques (notifications plateformes)
-  const blockedFroms = ["airbnb", "booking", "swikly", "noreply@", "no-reply@", "no_reply@", "automated", "notification", "support@"];
+  const blockedFroms = ["airbnb", "booking", "swikly", "mypos", "noreply@", "no-reply@", "no_reply@", "automated", "notification", "support@"];
   if(blockedFroms.some(f => from.includes(f))) return false;
   // Liste blanche d'objets : contient "contrat" / "devis" / "signé" / "signed"
   const allowedSubj = /contrat|devis|sign[eé]|location|villa mandalika/i.test(subj);
@@ -11735,7 +11735,7 @@ function renderReceptionItems(items, silent, tokenForDirect){
   const status = document.getElementById("recScanStatus");
   const results = document.getElementById("recScanResults");
   // ⚠️ Pré-filtre : ne garde QUE les mails qui ressemblent à des contrats/devis
-  // (exclut Airbnb notifications, Swikly, Booking, etc.)
+  // (exclut Airbnb notifications, myPOS/Swikly, Booking, etc.)
   const allItems = items;
   items = items.filter(isContractMail);
   const filteredOut = allItems.length - items.length;
@@ -12422,7 +12422,7 @@ function exitClientMode(){
       date_evenement: ds.dateEvenement || "", personnes_evenement: ds.personnesEvenement || "",
       heure_evenement_debut: ds.heureEvenementDebut || "", heure_evenement_fin: ds.heureEvenementFin || "",
       has_extras: (ds.extras || []).length > 0, extras: ds.extras || [], total_extras: ds.totalExtras || "0 € HT",
-      swikly_link: ds.swiklyLink || "https://v2.swik.link/iX2hc6L",
+      caution_link: ds.cautionLink || ds.swiklyLink || "",
       societe: ds.societe || "", societeForme: ds.societeForme || "", societeSiret: ds.societeSiret || "",
       societeAdresse: ds.societeAdresse || "", societeTva: ds.societeTva || 20,
       montant_mode: ds.montantMode || "ttc", bailleur: bailleur,
@@ -12536,7 +12536,7 @@ function exitClientMode(){
       date_evenement: ds.dateEvenement || "", personnes_evenement: ds.personnesEvenement || "",
       heure_evenement_debut: ds.heureEvenementDebut || "", heure_evenement_fin: ds.heureEvenementFin || "",
       has_extras: (ds.extras || []).length > 0, extras: ds.extras || [], total_extras: ds.totalExtras || "0 € HT",
-      swikly_link: ds.swiklyLink || "https://v2.swik.link/iX2hc6L",
+      caution_link: ds.cautionLink || ds.swiklyLink || "",
       societe: ds.societe || "", societeForme: ds.societeForme || "", societeSiret: ds.societeSiret || "",
       societeAdresse: ds.societeAdresse || "", societeTva: ds.societeTva || 20,
       montant_mode: ds.montantMode || "ttc", bailleur: bailleur,
