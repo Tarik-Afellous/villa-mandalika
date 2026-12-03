@@ -17651,5 +17651,276 @@ if(__origApplyPayload){
 })();
 
 </script>
+<!-- CALENDRIER-MOBILE-A debut : mise en forme téléphone du calendrier (écrans de moins de 768 px seulement) -->
+<style id="calMobileStyleA">
+/* Proposition A — grille du mois en bandes continues + séjours du jour touché (téléphone seulement) */
+.pa-panel{display:none}
+@media (max-width:767px){
+  /* Barre du haut : mois sur une ligne, filtre sur la suivante, légende qui défile */
+  .cal-tb{display:flex !important;flex-wrap:wrap;gap:8px !important;align-items:center;margin-bottom:10px !important}
+  .cal-tb #calPrevBtn,.cal-tb #calNextBtn{flex:0 0 44px;width:44px;height:44px;min-height:44px !important;padding:0 !important;border-radius:50% !important;font-size:20px !important;line-height:1}
+  .cal-tb #calMonthLabel{flex:1 1 calc(100% - 112px);min-width:0 !important;text-align:center;font-family:Georgia,"Times New Roman",serif;font-size:22px !important;font-weight:700 !important;color:var(--ink) !important}
+  .cal-tb #calTodayBtn{flex:0 0 auto;min-height:40px !important;padding:0 14px !important}
+  .cal-tb #calFilter{flex:1 1 150px;width:auto !important;min-width:0;height:40px;font-size:14px !important;padding:0 10px !important}
+  .cal-tb .cal-tb-spacer{display:none}
+  .cal-tb .cal-tb-legend{flex:0 0 100%;display:block;overflow-x:auto;white-space:nowrap;font-size:12.5px !important;line-height:1.6;padding:4px 2px 6px;scrollbar-width:none}
+  .cal-tb .cal-tb-legend::-webkit-scrollbar{display:none}
+  .cal-tb .cal-legend{width:9px;height:9px;border-radius:50%;margin-right:5px}
+
+  /* Grille : plus de texte tassé, des bandes de couleur continues */
+  #calendarView .cal-grid{gap:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  #calendarView .cal-day-header{background:#fff;font-size:11px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--faint);padding:10px 0 6px}
+  #calendarView .cal-day{min-height:64px;padding:6px 0 4px;background:#fff;border-top:1px solid var(--line);align-items:stretch;-webkit-tap-highlight-color:transparent}
+  #calendarView .cal-day:hover{background:#fff}
+  #calendarView .cal-day .day-num{align-self:center;width:26px;height:26px;line-height:26px;margin:0 0 5px;padding:0;text-align:center;border-radius:50%;font-size:13px;font-weight:500;color:var(--ink)}
+  #calendarView .cal-day.other-month{opacity:1;background:#fafbfb}
+  #calendarView .cal-day.other-month .day-num{color:#c3c8d0}
+  #calendarView .cal-day.today .day-num{background:var(--ink);color:#fff;font-weight:600}
+  #calendarView .cal-day.cal-sel{background:#faf5ea}
+  #calendarView .cal-day.cal-sel .day-num{box-shadow:0 0 0 2px #D5AE4E}
+  #calendarView .cal-day.today.cal-sel .day-num{box-shadow:0 0 0 2px #fff,0 0 0 4px #D5AE4E}
+  #calendarView.cal-a-on .day-events{display:none}
+  .cb-lanes{display:grid;grid-template-rows:repeat(4,8px);row-gap:3px}
+  .cb{display:block;height:8px;background:#9aa1ad}
+  .cb-one{width:60%;justify-self:center;border-radius:4px}
+  .cb-s{margin-left:6px;border-radius:4px 0 0 4px}
+  .cb-e{margin-right:6px;border-radius:0 4px 4px 0}
+  .cb-in{width:52%;justify-self:end;border-radius:4px 0 0 4px}
+  .cb-out{width:52%;justify-self:start;border-radius:0 4px 4px 0}
+  #calendarView .cal-day:nth-child(7n+1) .cb:not(.cb-s):not(.cb-in):not(.cb-one){border-top-left-radius:4px;border-bottom-left-radius:4px}
+  #calendarView .cal-day:nth-child(7n) .cb:not(.cb-e):not(.cb-out):not(.cb-one){border-top-right-radius:4px;border-bottom-right-radius:4px}
+  #calendarView .other-month .cb{opacity:.45}
+  .cb-more{font-size:10px;font-weight:600;color:var(--muted);text-align:center;line-height:1;margin-top:3px}
+  .k-airbnb{background:#e0484d}.k-manual{background:#9aa1ad}.k-pending{background:#9b6be0}.k-contrat-recu{background:#2bb3c9}
+  .k-valide{background:#2e9e63}.k-visite{background:#e8892f}.k-menage{background:#e879b0}.k-blocage{background:#c9cdd4}.k-note{background:#4fb98a}
+
+  /* Séjours du jour touché */
+  .pa-panel{display:block;margin-top:16px}
+  .pa-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 2px}
+  .pa-date{font-family:Georgia,"Times New Roman",serif;font-size:20px;font-weight:600;color:var(--ink)}
+  .pa-date::first-letter{text-transform:uppercase}
+  .pa-count{font-size:13px;color:var(--muted);white-space:nowrap}
+  .pa-card{position:relative;display:block;margin-top:10px;padding:13px 14px 13px 19px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(20,26,38,.05);overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .pa-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:#9aa1ad}
+  .pa-card.k-airbnb::before{background:#e0484d}.pa-card.k-pending::before{background:#9b6be0}.pa-card.k-contrat-recu::before{background:#2bb3c9}
+  .pa-card.k-valide::before{background:#2e9e63}.pa-card.k-visite::before{background:#e8892f}.pa-card.k-menage::before{background:#e879b0}
+  .pa-card.k-blocage::before{background:#c9cdd4}.pa-card.k-note::before{background:#4fb98a}.pa-card.k-manual::before{background:#9aa1ad}
+  .pa-card[class*="k-"]{background-color:#fff}
+  .pa-card:active{background:var(--sunk)}
+  .pa-name{font-size:16px;font-weight:600;color:var(--ink);line-height:1.3;overflow-wrap:anywhere}
+  .pa-when{margin-top:3px;font-size:14px;color:var(--txt)}
+  .pa-meta{margin-top:7px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:12.5px;color:var(--muted)}
+  .pa-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border-radius:999px;background:var(--sunk);color:var(--ink);font-weight:600;font-size:12px}
+  .pa-chip i{width:8px;height:8px;border-radius:50%;display:block}
+  .pa-empty{margin-top:10px;padding:18px 14px;border:1px dashed var(--line);border-radius:14px;text-align:center;color:var(--muted);font-size:14px}
+  .pa-add{margin-top:12px;display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;background:#D5AE4E;color:#141a26;font-weight:600;font-size:14px;cursor:pointer}
+  .pa-add:active{filter:brightness(.95)}
+  body.user-viewer .pa-add,body.user-menage .pa-add{display:none}
+}
+</style>
+<script id="calMobileScriptA">
+(function(){
+"use strict";
+  /* ---- Outils communs (dates, couleurs, liste des séjours, ouverture d'une fiche) ---- */
+  var MQ = window.matchMedia("(max-width:767px)");
+  var DOW_S = ["lun.","mar.","mer.","jeu.","ven.","sam.","dim."];
+  var DOW_L = ["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"];
+  var MON_S = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+  var KIND = {
+    "airbnb":["Airbnb"], "manual":["Direct"], "pending":["Devis envoyé"], "contrat-recu":["Contrat reçu"],
+    "valide":["Validé"], "visite":["Visite"], "menage":["Ménage"], "blocage":["Blocage"], "note":["Note"]
+  };
+  function pISO(s){ var p = s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+  function dayDiff(a, b){ return Math.round((pISO(b) - pISO(a)) / 864e5); }
+  function addDays(iso, n){ var d = pISO(iso); d.setDate(d.getDate() + n); return isoOfDate(d); }
+  function dowIdx(iso){ return (pISO(iso).getDay() + 6) % 7; }
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function fShort(iso){ var d = pISO(iso); return d.getDate() + " " + MON_S[d.getMonth()]; }
+  function fLong(iso){ var d = pISO(iso); return DOW_L[dowIdx(iso)] + " " + d.getDate() + " " + MONTH_NAMES[d.getMonth()].toLowerCase(); }
+  function fHour(h){ if(!h) return ""; var p = String(h).split(":"); return p[0].replace(/^0/, "") + "h" + (p[1] && p[1] !== "00" ? p[1] : ""); }
+  function nuits(n){ return n + " nuit" + (n > 1 ? "s" : ""); }
+  function canAdd(){ return !(document.body.classList.contains("user-viewer") || document.body.classList.contains("user-menage")); }
+
+  /* Réservations à afficher, avec les mêmes filtres et le même rôle « ménage » que la grille d'origine. */
+  function getEvents(){
+    var f = $("calFilter") ? $("calFilter").value : "all";
+    var today = todayISO();
+    var now = new Date(), ws = new Date(now);
+    ws.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+    var we = new Date(ws); we.setDate(ws.getDate() + 6);
+    var wsI = isoOfDate(ws), weI = isoOfDate(we);
+    var role = (typeof currentUser === "function" && currentUser()) ? currentUser().role : null;
+    var src = bookings;
+    if(role === "menage"){
+      src = [];
+      bookings.forEach(function(b){
+        if(!b || b.type === "note" || b.type === "blocage" || b.type === "visite") return;
+        if(b.type === "menage"){ src.push(b); return; }
+        var co = b.dateFin || b.dateDebut; if(!co) return;
+        src.push({ id:b.id, type:"menage", title:"🧹 " + (b.title || "Client"), dateDebut:co, dateFin:co, heureDebut:b.heureFin || "11:00" });
+      });
+    }
+    var out = [];
+    src.forEach(function(b){
+      if(!b || !b.dateDebut) return;
+      if(f === "reservation" && b.type !== "reservation") return;
+      if(f === "visite" && b.type !== "visite") return;
+      if(f === "menage" && b.type !== "menage") return;
+      if(f === "blocage" && b.type !== "blocage") return;
+      if(f === "airbnb" && b.source !== "airbnb") return;
+      if(f === "manual" && b.source === "airbnb") return;
+      var s = b.dateDebut, e = b.dateFin || b.dateDebut; if(e < s) e = s;
+      if(f === "upcoming" && e < today) return;
+      if(f === "week" && (e < wsI || s > weI)) return;
+      var resa = (b.type === "reservation" || !b.type);
+      out.push({ id:b.id, title:b.title || (b.type === "blocage" ? "Bloqué" : "Sans nom"), start:s, end:e,
+                 multi:e > s, half:(resa && e > s), resa:resa, kind:eventClass(b), b:b });
+    });
+    return out;
+  }
+
+  /* Ouvre la fiche, exactement comme le clic sur une pastille de la grille d'origine. */
+  function openEvent(id){
+    var bk = bookings.find(function(x){ return x.id === id; });
+    if(bk && (bk.formSnapshot || (bk.contracts && bk.contracts.length > 0))){
+      var ct = (bk.contracts || []).filter(function(c){ return c && !c.isDraft; }).pop() || null;
+      editContractFromHistory(bk, ct);
+    } else {
+      openBookingModal(id);
+    }
+  }
+  function newBooking(date){
+    openBookingModal(null);
+    if(date){ $("bk_dateDebut").value = date; $("bk_dateFin").value = date; }
+  }
+  function tagChrome(){
+    var tb = $("calMonthLabel").parentElement;
+    if(tb.classList.contains("cal-tb")) return;
+    tb.classList.add("cal-tb");
+    var k = tb.children;
+    k[k.length - 1].classList.add("cal-tb-legend");
+    k[k.length - 2].classList.add("cal-tb-spacer");
+  }
+  /* ---- Proposition A : bandes de couleur dans la grille + panneau « séjours du jour » ---- */
+  var selA = null;
+  function laneAssign(evs){
+    var lanes = [];
+    evs.forEach(function(ev){
+      var l = 0;
+      for(; l < lanes.length; l++){
+        var p = lanes[l];
+        if(p.end < ev.start || (p.end === ev.start && p.half && ev.half)) break;
+      }
+      lanes[l] = { end: ev.end, half: ev.half };
+      ev.lane = l;
+    });
+  }
+  function enhanceA(){
+    var cv = $("calendarView"); if(!cv) return;
+    var old = document.getElementById("calPanelA"); if(old) old.remove();
+    cv.classList.remove("cal-a-on");
+    tagChrome();
+    if(!MQ.matches) return;
+    var grid = cv.querySelector(".cal-grid"); if(!grid) return;
+    var cells = [].slice.call(grid.querySelectorAll(".cal-day")); if(!cells.length) return;
+    var first = cells[0].dataset.date, last = cells[cells.length - 1].dataset.date;
+    var evs = getEvents().filter(function(e){ return e.end >= first && e.start <= last; });
+    evs.sort(function(a, b){ return a.start < b.start ? -1 : a.start > b.start ? 1 : (b.end > a.end ? 1 : b.end < a.end ? -1 : 0); });
+    laneAssign(evs);
+    cells.forEach(function(c){
+      var iso = c.dataset.date, slots = [], hidden = 0, n = 0;
+      evs.forEach(function(e){
+        if(iso < e.start || iso > e.end) return;
+        n++;
+        if(e.lane > 3){ hidden++; return; }
+        var cls = "cb k-" + e.kind;
+        if(e.half){ if(iso === e.start) cls += " cb-in"; else if(iso === e.end) cls += " cb-out"; }
+        else if(e.multi){ if(iso === e.start) cls += " cb-s"; else if(iso === e.end) cls += " cb-e"; }
+        else cls += " cb-one";
+        slots.push('<i class="' + cls + '" style="grid-row:' + (e.lane + 1) + '"></i>');
+      });
+      var h = "";
+      if(slots.length) h += '<div class="cb-lanes">' + slots.join("") + '</div>';
+      if(hidden) h += '<div class="cb-more">+' + hidden + '</div>';
+      if(h) c.insertAdjacentHTML("beforeend", h);
+      c.setAttribute("aria-label", fLong(iso) + (n ? ", " + n + " élément" + (n > 1 ? "s" : "") : ""));
+    });
+    cv.classList.add("cal-a-on");
+    // Jour choisi : on garde celui d'avant s'il est dans le mois, sinon aujourd'hui, sinon le 1er
+    var mk = calCurrentMonth.getFullYear() + "-" + String(calCurrentMonth.getMonth() + 1).padStart(2, "0");
+    if(!selA || selA.slice(0, 7) !== mk){
+      var t = todayISO();
+      selA = (t.slice(0, 7) === mk) ? t : mk + "-01";
+    }
+    var panel = document.createElement("div");
+    panel.id = "calPanelA"; panel.className = "pa-panel";
+    cv.insertAdjacentElement("afterend", panel);
+    cv.__evsA = evs;
+    paintA();
+    if(!cv.__calMobA){
+      cv.__calMobA = true;
+      // Sur téléphone, toucher un jour affiche ses séjours (au lieu d'ouvrir une nouvelle réservation)
+      cv.addEventListener("click", function(e){
+        if(!MQ.matches || !cv.classList.contains("cal-a-on")) return;
+        var cell = e.target.closest(".cal-day"); if(!cell) return;
+        e.stopPropagation(); e.preventDefault();
+        selA = cell.dataset.date; paintA();
+      }, true);
+    }
+  }
+  function paintA(){
+    var cv = $("calendarView"), panel = document.getElementById("calPanelA"); if(!panel) return;
+    [].forEach.call(cv.querySelectorAll(".cal-day"), function(c){ c.classList.toggle("cal-sel", c.dataset.date === selA); });
+    var list = (cv.__evsA || []).filter(function(e){ return selA >= e.start && selA <= e.end; });
+    list.sort(function(a, b){
+      var ra = (a.multi && selA === a.end) ? 0 : 1, rb = (b.multi && selA === b.end) ? 0 : 1;
+      return ra - rb || (a.start < b.start ? -1 : 1);
+    });
+    var h = '<div class="pa-head"><div class="pa-date">' + esc(fLong(selA)) + '</div><div class="pa-count">' +
+            (list.length ? list.length + (list.length > 1 ? " éléments" : " élément") : "") + '</div></div>';
+    if(!list.length) h += '<div class="pa-empty">Rien de prévu ce jour-là.</div>';
+    list.forEach(function(e){
+      var when, meta = '';
+      if(e.multi){
+        var n = dayDiff(e.start, e.end);
+        when = fShort(e.start) + " → " + fShort(e.end) + " · " + nuits(n);
+        var tag;
+        if(selA === e.start) tag = "Arrivée" + (e.b.heureDebut ? " à " + fHour(e.b.heureDebut) : "");
+        else if(selA === e.end) tag = "Départ" + (e.b.heureFin ? " à " + fHour(e.b.heureFin) : "");
+        else tag = "Sur place · nuit " + (dayDiff(e.start, selA) + 1) + " sur " + n;
+        meta = '<span>' + esc(tag) + '</span>';
+      } else {
+        when = e.b.heureDebut ? fHour(e.b.heureDebut) + (e.b.heureFin ? " – " + fHour(e.b.heureFin) : "") : "Toute la journée";
+      }
+      h += '<div class="pa-card k-' + e.kind + '" role="button" tabindex="0" data-id="' + esc(e.id) + '">' +
+           '<div class="pa-name">' + esc(e.title) + '</div><div class="pa-when">' + esc(when) + '</div>' +
+           '<div class="pa-meta"><span class="pa-chip"><i class="k-' + e.kind + '"></i>' + esc((KIND[e.kind] || ["Autre"])[0]) + '</span>' + meta + '</div></div>';
+    });
+    if(canAdd()) h += '<div class="pa-add" role="button" tabindex="0">+ Nouvelle réservation le ' + esc(fShort(selA)) + '</div>';
+    panel.innerHTML = h;
+    [].forEach.call(panel.querySelectorAll(".pa-card"), function(el){
+      var go = function(){ openEvent(el.dataset.id); };
+      el.addEventListener("click", go);
+      el.addEventListener("keydown", function(ev){ if(ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); go(); } });
+    });
+    var add = panel.querySelector(".pa-add");
+    if(add) add.addEventListener("click", function(){ newBooking(selA); });
+  }
+  var enhance = enhanceA;
+  /* ---- Branchement : s'applique après chaque dessin du calendrier, sur téléphone seulement ---- */
+  var prevRender = window.renderCalendar;
+  window.renderCalendar = function(){
+    var r = prevRender.apply(this, arguments);
+    try { enhance(); } catch(err){ console.warn("calendrier mobile :", err); }
+    return r;
+  };
+  // Le filtre « Tout afficher… » appelle directement l'ancienne fonction : on se greffe aussi dessus
+  if($("calFilter")) $("calFilter").addEventListener("change", function(){ try { enhance(); } catch(err){ console.warn(err); } });
+  var onMQ = function(){ try { window.renderCalendar(); } catch(err){} };
+  if(MQ.addEventListener) MQ.addEventListener("change", onMQ); else if(MQ.addListener) MQ.addListener(onMQ);
+  try { window.renderCalendar(); } catch(err){}
+})();
+</script>
+<!-- CALENDRIER-MOBILE-A fin -->
 </body>
 </html>
