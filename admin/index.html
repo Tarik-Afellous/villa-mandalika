@@ -1093,7 +1093,7 @@
     </div>
     <div class="auth-row">
       <label>Identifiant (sans espaces)</label>
-      <input type="text" id="setupUsername" placeholder="ex : tariko" autocomplete="off">
+      <input type="text" id="setupUsername" placeholder="ex : tariko" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
     </div>
     <div class="auth-row">
       <label>Mot de passe (min. 4 caractères)</label>
@@ -1120,11 +1120,11 @@
     <div class="auth-error" id="loginError"></div>
     <div class="auth-row">
       <label>Identifiant</label>
-      <input type="text" id="loginUsername" placeholder="tariko" autocomplete="username">
+      <input type="text" id="loginUsername" placeholder="tariko" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
     </div>
     <div class="auth-row">
       <label>Mot de passe</label>
-      <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password">
+      <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" autocapitalize="none" autocorrect="off">
     </div>
     <button type="button" class="primary" id="loginSubmit">Se connecter</button>
     <p style="margin-top:14px;font-size:11px;color:var(--muted);text-align:center">
@@ -12856,6 +12856,7 @@ function ensureBuiltinDefaults(){
 
 // === SHA-256 helper pour les mots de passe ===
 async function sha256(s){
+  if(!(window.crypto && crypto.subtle)) throw new Error("NO_SUBTLE");
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,"0")).join("");
 }
@@ -12933,16 +12934,47 @@ $("setupSubmit").addEventListener("click", async () => {
 });
 
 $("loginSubmit").addEventListener("click", async () => {
+  const btn = $("loginSubmit");
   const u = $("loginUsername").value.trim().toLowerCase();
   const p = $("loginPassword").value;
   const err = $("loginError");
   err.classList.remove("show"); err.textContent = "";
-  const users = loadUsers();
-  if(!users.length) { err.textContent = "Aucun compte trouvé sur cet appareil. Importez vos réglages ci-dessous ou créez un nouvel espace."; err.classList.add("show"); var h2 = $("loginFirstTimeHint"); if(h2) h2.style.display = "block"; return; }
-  const found = users.find(x => x.username === u);
-  if(!found) { err.textContent = "Identifiant inconnu."; err.classList.add("show"); return; }
-  const h = await sha256(p);
-  if(h !== found.passwordHash) { err.textContent = "Mot de passe incorrect."; err.classList.add("show"); return; }
+  const showErr = (m) => { err.textContent = m; err.classList.add("show"); };
+  let found = null;
+  btn.disabled = true; btn.textContent = "Vérification…";
+  try {
+    // Vérifie l'identifiant + le mot de passe (tel quel, puis sans espaces parasites du clavier)
+    const verifier = async () => {
+      const users = loadUsers();
+      const f = users.find(x => x.username === u);
+      if(!f) return { users, found: null, bad: false };
+      let h = await sha256(p);
+      if(h === f.passwordHash) return { users, found: f, bad: false };
+      if(p !== p.trim()){
+        h = await sha256(p.trim());
+        if(h === f.passwordHash) return { users, found: f, bad: false };
+      }
+      return { users, found: null, bad: true };
+    };
+    let r = await verifier();
+    // Compte inconnu ou mot de passe refusé : la liste locale est peut-être périmée -> on relit le cloud puis on revérifie
+    if(!r.found && (typeof isSyncConfigured === "function" ? isSyncConfigured() : !!localStorage.getItem(SYNC_PAT_KEY))){
+      try { await pullFromCloud(true); } catch(e){ console.warn("login pull cloud:", e); }
+      r = await verifier();
+    }
+    if(!r.users.length) { showErr("Aucun compte trouvé sur cet appareil. Importez vos réglages ci-dessous ou créez un nouvel espace."); var h2 = $("loginFirstTimeHint"); if(h2) h2.style.display = "block"; return; }
+    if(!r.found && !r.bad) { showErr("Identifiant inconnu."); return; }
+    if(!r.found) { showErr("Mot de passe incorrect."); return; }
+    found = r.found;
+  } catch(e){
+    console.error("[login]", e);
+    showErr(e && e.message === "NO_SUBTLE"
+      ? "Ce navigateur bloque la vérification sécurisée du mot de passe (connexion non sécurisée). Ouvrez la page en https://villa-mandalika.com/admin/ ou essayez un autre navigateur."
+      : "Erreur technique pendant la connexion : " + ((e && e.message) || e) + ". Réessayez.");
+    return;
+  } finally {
+    btn.disabled = false; btn.textContent = "Se connecter";
+  }
   setCurrentUser(found.id);
   hideAuthOverlay();
   toast("👋 Bienvenue " + found.name, "ok");
