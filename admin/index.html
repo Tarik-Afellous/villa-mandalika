@@ -12841,6 +12841,8 @@ function _dp(a){return atob(a.map(c=>String.fromCharCode(c)).join(""));}
 const BUILTIN_DEFAULTS = {
   stevents_sync_pat: function(){return _dp(_bd);},
   stevents_sync_auto: "1",
+  // Sauvegarde cloud partagée (la même que l'ordinateur de Tarik) : sans elle, un nouvel appareil lisait une autre sauvegarde (ancienne liste de comptes)
+  stevents_sync_gist: "8e2a8dc8dc9677194cfc4669594c8a09",
   stevents_gmail_backend_url: "https://stevents-gmail.stevents1912.workers.dev",
   stevents_gmail_backend_token: "6a6oRG3LdPotKT0suJkeWUBX9EShXkfgTJEaLI",
   stevents_gmail_client_id: "1011822883259-sg2voaf6t1s7vhhlsfhm4vkccrmp5sa4.apps.googleusercontent.com",
