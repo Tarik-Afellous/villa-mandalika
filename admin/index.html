@@ -6834,7 +6834,7 @@ function renderRibs(){
     row.dataset.id = rib.id;
     row.innerHTML = `
       <div class="rib-head">
-        <input type="text" data-k="nom" value="${rib.nom.replace(/"/g,'&quot;')}" placeholder="Nom du compte (ex: QONTO Principal)">
+        <input type="text" data-k="nom" value="${rib.nom.replace(/"/g,'&quot;')}" placeholder="Nom du compte (ex: WISE Principal)">
         <button type="button" class="rm" title="Supprimer ce RIB">×</button>
       </div>
       <div class="rib-fields">
@@ -12532,7 +12532,7 @@ function exitClientMode(){
       societe: ds.societe || "", societeForme: ds.societeForme || "", societeSiret: ds.societeSiret || "",
       societeAdresse: ds.societeAdresse || "", societeTva: ds.societeTva || 20,
       montant_mode: ds.montantMode || "ttc", bailleur: bailleur,
-      rib: ds.rib || { banque:"Qonto", iban:"FR76 1695 8000 0101 6424 3579 697", bic:"QNTOFRP1XXX", id:"qonto" }
+      rib: ds.rib || { banque:"WISE", iban:"BE39 9030 9460 1119", bic:"TRWIBEB1XXX", id:"wise-default" }
     };
     window.__clientSignatureData = sigPng;
     window.__clientSignatureDate = sigDate;
