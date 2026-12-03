@@ -6424,7 +6424,7 @@ function buildContratPdfDef(d){
     margin: [0, 0, 0, 10]
   });
   c.push({ text: "Les paiements devront être effectués par virement bancaire aux coordonnées suivantes :", margin: [0, 4, 0, 4] });
-  const rib = d.rib || { banque: 'QONTO', titulaire: 'ST EVENTS', iban: 'FR76 1695 8000 0162 3749 9548 960', bic: 'QNTOFRP1XXX' };
+  const rib = d.rib || { banque: 'WISE', titulaire: 'ST EVENTS', iban: 'BE39 9030 9460 1119', bic: 'TRWIBEB1XXX' };
   c.push({
     table: { widths: ['auto', '*'], body: [
       [{ text:'BANQUE', color:GOLD, fontSize:8, bold:true, characterSpacing:1.5, margin:[0,2,0,2] }, { text: rib.banque || '—', color:NAVY, bold:true, margin:[0,2,0,2] }],
@@ -6819,9 +6819,9 @@ function currentBailleurConfig(){
     forme: "SASU",
     siret: "",
     adresse: "60 rue de Bellechasse, 75007 Paris",
-    ribs: [{ ...DEFAULT_RIB }, { ...DEFAULT_RIB_REVOLUT }, { ...DEFAULT_RIB_MYPOS }]
+    ribs: [{ ...DEFAULT_RIB }, { ...DEFAULT_RIB_MYPOS }]
   };
-  if(!c.ribs) c.ribs = [{ ...DEFAULT_RIB }, { ...DEFAULT_RIB_REVOLUT }, { ...DEFAULT_RIB_MYPOS }];
+  if(!c.ribs) c.ribs = [{ ...DEFAULT_RIB }, { ...DEFAULT_RIB_MYPOS }];
   if(!c.ribs.find(r => r.id === 'mypos-default')) c.ribs.push({ ...DEFAULT_RIB_MYPOS });
   return c;
 }
