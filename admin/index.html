@@ -9537,45 +9537,46 @@ Retourne UNIQUEMENT un JSON valide :
 {"nom":"","email":"","telephone":"","date_debut_iso":"","date_fin_iso":"","heure_debut":"","heure_fin":"","personnes_jour":"","total":"","event_date_iso":"","event_heure_debut":"","event_heure_fin":"","event_personnes":"","societe":"","societe_adresse":"","societe_siret":"","societe_forme":""}`;
 
 /* ============================================================
-   SWIKLY — génération de liens signés localement (SHA-256)
-   Algorithme : ctrlKey = SHA256(forcedClientFee + amountDeposit
-   + amountReservation + amountPayment + cityTax + userId
-   + endUserId + linkId + freeText + LinkSecret)
+   myPOS — génération de liens pré-autorisation (RSA, Web Crypto)
+   Algorithme : valeurs jointes par '-' → base64 → RSA-SHA256 → base64
+   POST vers https://www.mypos.com/vmp/checkout via page de redirection
    ============================================================ */
-const SWK_USER = "stevents_swikly_userid";
-const SWK_SECRET = "stevents_swikly_secret";
-const SWK_ENV = "stevents_swikly_env";
-const SWK_AMOUNT = "stevents_swikly_amount";
-const SWK_LANG = "stevents_swikly_lang";
-const SWIKLY_DEFAULT_LINK = "https://v2.swik.link/iX2hc6L";
+const MPS_SID = "stevents_mypos_sid";
+const MPS_WALLET = "stevents_mypos_wallet";
+const MPS_KEYIDX = "stevents_mypos_keyindex";
+const MPS_PRIVKEY = "stevents_mypos_privkey";
+const MPS_AMOUNT = "stevents_mypos_amount";
+const MPS_LANG = "stevents_mypos_lang";
 
-function loadSwiklyConfig(){
-  $("swiklyUserId").value = localStorage.getItem(SWK_USER) || "";
-  $("swiklySecret").value = localStorage.getItem(SWK_SECRET) || "";
-  $("swiklyEnv").value    = localStorage.getItem(SWK_ENV) || "production";
-  $("swiklyAmount").value = localStorage.getItem(SWK_AMOUNT) || "2000";
-  $("swiklyLang").value   = localStorage.getItem(SWK_LANG) || "FR";
-  refreshSwiklyUI();
+function loadMyPOSConfig(){
+  $("myposSid").value = localStorage.getItem(MPS_SID) || "";
+  $("myposWallet").value = localStorage.getItem(MPS_WALLET) || "";
+  $("myposKeyIndex").value = localStorage.getItem(MPS_KEYIDX) || "1";
+  $("myposPrivKey").value = localStorage.getItem(MPS_PRIVKEY) || "";
+  $("myposAmount").value = localStorage.getItem(MPS_AMOUNT) || "2000";
+  $("myposLang").value = localStorage.getItem(MPS_LANG) || "fr";
+  refreshMyPOSUI();
 }
-function refreshSwiklyUI(){
-  const ok = !!(localStorage.getItem(SWK_USER) && localStorage.getItem(SWK_SECRET));
-  $("swiklyGenBtn").disabled = !ok;
-  $("swiklyPill").textContent = ok ? "configurée ✓" : "non configurée";
-  $("swiklyPill").classList.toggle("has", ok);
+function refreshMyPOSUI(){
+  const ok = !!(localStorage.getItem(MPS_SID) && localStorage.getItem(MPS_PRIVKEY));
+  $("myposGenBtn").disabled = !ok;
+  $("myposPill").textContent = ok ? "configurée ✓" : "non configurée";
+  $("myposPill").classList.toggle("has", ok);
 }
-$("swiklySaveBtn").addEventListener("click", () => {
-  localStorage.setItem(SWK_USER,   $("swiklyUserId").value.trim());
-  localStorage.setItem(SWK_SECRET, $("swiklySecret").value.trim());
-  localStorage.setItem(SWK_ENV,    $("swiklyEnv").value);
-  localStorage.setItem(SWK_AMOUNT, $("swiklyAmount").value.trim());
-  localStorage.setItem(SWK_LANG,   $("swiklyLang").value);
-  refreshSwiklyUI();
-  toast("✅ Configuration Swikly enregistrée.", "ok");
+$("myposSaveBtn").addEventListener("click", () => {
+  localStorage.setItem(MPS_SID, $("myposSid").value.trim());
+  localStorage.setItem(MPS_WALLET, $("myposWallet").value.trim());
+  localStorage.setItem(MPS_KEYIDX, $("myposKeyIndex").value.trim());
+  localStorage.setItem(MPS_PRIVKEY, $("myposPrivKey").value.trim());
+  localStorage.setItem(MPS_AMOUNT, $("myposAmount").value.trim());
+  localStorage.setItem(MPS_LANG, $("myposLang").value);
+  refreshMyPOSUI();
+  toast("✅ Configuration myPOS enregistrée.", "ok");
 });
-$("swiklyClearBtn").addEventListener("click", () => {
-  if(!confirm("Effacer la configuration Swikly enregistrée ?")) return;
-  [SWK_USER, SWK_SECRET, SWK_ENV, SWK_AMOUNT, SWK_LANG].forEach(k => localStorage.removeItem(k));
-  loadSwiklyConfig();
+$("myposClearBtn").addEventListener("click", () => {
+  if(!confirm("Effacer la configuration myPOS enregistrée ?")) return;
+  [MPS_SID, MPS_WALLET, MPS_KEYIDX, MPS_PRIVKEY, MPS_AMOUNT, MPS_LANG].forEach(k => localStorage.removeItem(k));
+  loadMyPOSConfig();
 });
 
 function splitNomPrenom(full){
@@ -9590,11 +9591,6 @@ function isoFromFR(d){
   const [j,m,a] = d.split("/");
   return a && m && j ? `${a}-${m.padStart(2,"0")}-${j.padStart(2,"0")}` : "";
 }
-async function sha256Hex(str){
-  const buf = new TextEncoder().encode(str);
-  const hash = await crypto.subtle.digest("SHA-256", buf);
-  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2,"0")).join("");
-}
 
 function getCautionAmount(){
   const sel = $("cautionPreset");
@@ -9608,84 +9604,96 @@ $("cautionPreset").addEventListener("change", function(){
   if(this.value !== "custom") $("cautionCustom").value = "";
 });
 
-async function generateSwiklyLink(){
-  const userId = localStorage.getItem(SWK_USER);
-  const secret = localStorage.getItem(SWK_SECRET);
-  if(!userId || !secret){ toast("Configurez d'abord userId + Link Secret.", "err"); return; }
+async function importMyPOSKey(pem){
+  let b64 = pem.replace(/-----BEGIN (RSA )?PRIVATE KEY-----/g, "")
+    .replace(/-----END (RSA )?PRIVATE KEY-----/g, "")
+    .replace(/\s/g, "");
+  let der = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  if(pem.includes("BEGIN RSA PRIVATE KEY")){
+    const pkcs1Len = der.length;
+    const totalLen = pkcs1Len + 22;
+    const hdr = new Uint8Array([
+      0x30,0x82,(totalLen>>8)&0xff,totalLen&0xff,
+      0x02,0x01,0x00,0x30,0x0d,
+      0x06,0x09,0x2a,0x86,0x48,0x86,0xf7,0x0d,0x01,0x01,0x01,
+      0x05,0x00,0x04,0x82,(pkcs1Len>>8)&0xff,pkcs1Len&0xff
+    ]);
+    const pkcs8 = new Uint8Array(hdr.length + pkcs1Len);
+    pkcs8.set(hdr); pkcs8.set(der, hdr.length);
+    der = pkcs8;
+  }
+  return crypto.subtle.importKey("pkcs8", der, {name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"}, false, ["sign"]);
+}
+async function signMyPOS(values, cryptoKey){
+  const joined = values.join("-");
+  const utf8 = new TextEncoder().encode(joined);
+  const b64 = btoa(Array.from(utf8, b => String.fromCharCode(b)).join(""));
+  const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", cryptoKey, new TextEncoder().encode(b64));
+  return btoa(Array.from(new Uint8Array(sig), b => String.fromCharCode(b)).join(""));
+}
 
-  // Récupérer les champs nécessaires
+async function generateMyPOSLink(){
+  const sid = localStorage.getItem(MPS_SID);
+  const pem = localStorage.getItem(MPS_PRIVKEY);
+  if(!sid || !pem){ toast("Configurez d'abord SID + clé privée myPOS.", "err"); return; }
+  const wallet = localStorage.getItem(MPS_WALLET) || "";
+  const keyIdx = localStorage.getItem(MPS_KEYIDX) || "1";
+  const lang = (localStorage.getItem(MPS_LANG) || "fr").toLowerCase();
+
   const nom = $("nom").value.trim();
   const email = $("email").value.trim();
-  const tel = $("telephone").value.trim();
   const dateDebutFR = fmtDateFR($("dateDebut").value);
   const dateFinFR = fmtDateFR($("dateFin").value);
   if(!nom || !email || !dateDebutFR || !dateFinFR){
     toast("Remplissez d'abord nom, email, dates avant de générer le lien.", "err"); return;
   }
-  const { prenom, nom_famille } = splitNomPrenom(nom);
-  // Swikly n'accepte pas les virgules ni les caractères spéciaux dans firstName/lastName.
-  // On garde uniquement le 1er prénom (ex: "Grégorio, Léon, Alex" → "Grégorio") et on nettoie.
-  const cleanName = (s) => String(s||"")
-    .split(/[,;]/)[0]                      // premier élément avant virgule/point-virgule
-    .replace(/[^\p{L}\p{M} '\-]/gu, "")    // garde lettres, accents, espaces, apostrophes, tirets
-    .trim();
-  const firstNameClean = cleanName(prenom);
-  const lastNameClean = cleanName(nom_famille);
   const amountEur = getCautionAmount();
-  const amountDeposit = String(Math.round(amountEur * 100));  // en centimes
-  const env = localStorage.getItem(SWK_ENV) || "production";
-  const base = env === "sandbox"
-    ? "https://app.sandbox.swikly.com/checkout/"
-    : "https://app.v2.swikly.com/checkout/";
+  const amount = amountEur.toFixed(2);
+  const orderId = "VM-" + Date.now().toString(36).toUpperCase();
+  const baseUrl = location.origin + location.pathname.replace(/\/[^/]*$/, "") + "/caution/";
+  const urlOk = baseUrl + "?status=ok";
+  const urlCancel = baseUrl + "?status=cancel";
+  const urlNotify = "";
+  const itemName = "Caution Villa Mandalika " + dateDebutFR + " - " + dateFinFR;
+  const note = nom;
 
-  $("swiklyStatus").textContent = "⏳ Calcul de la signature…";
-  try{
-    // Construction de la chaîne à hasher (ordre exact requis par Swikly, vérifié sur la doc officielle GitHub)
-    // forcedClientFee + amountDeposit + amountReservation + amountPayment
-    // + cityTax + userId + endUserId + linkId + freeText + LinkSecret
-    // Valeurs absentes : "" pour forcedClientFee, cityTax, endUserId, linkId, freeText
-    //                    "0" pour amountReservation, amountPayment
-    const stringToHash = "" + amountDeposit + "0" + "0" + "" + userId + "" + "" + "" + secret;
-    const ctrlKey = await sha256Hex(stringToHash);
+  $("myposStatus").textContent = "⏳ Signature RSA en cours…";
+  try {
+    const cryptoKey = await importMyPOSKey(pem);
+    const values = [
+      "IPCPreAuthorization","1.4",lang,sid,wallet,keyIdx,
+      "NAP",itemName,"EUR",amount,orderId,
+      urlOk,urlCancel,urlNotify,note,"",""
+    ];
+    const signature = await signMyPOS(values, cryptoKey);
+    const formData = {
+      IPCmethod:"IPCPreAuthorization",IPCVersion:"1.4",IPCLanguage:lang,
+      SID:sid,WalletNumber:wallet,KeyIndex:keyIdx,Source:"NAP",
+      ItemName:itemName,Currency:"EUR",Amount:amount,OrderID:orderId,
+      URL_OK:urlOk,URL_Cancel:urlCancel,URL_Notify:urlNotify,
+      Note:note,ApplicationID:"",PartnerID:"",Signature:signature,
+      CustomerEmail:email
+    };
+    const payload = btoa(unescape(encodeURIComponent(JSON.stringify(formData))));
+    const link = baseUrl + "?d=" + payload;
 
-    const params = new URLSearchParams();
-    params.set("userId", userId);
-    params.set("amountDeposit", amountDeposit);
-    if(firstNameClean) params.set("firstName", firstNameClean);
-    if(lastNameClean) params.set("lastName", lastNameClean);
-    if(email) params.set("email", email);
-    if(tel) {
-      // Format E.164 : +33 6 XX → +336XX
-      let cleanTel = tel.replace(/[\s.\-]/g, "");
-      if(cleanTel.startsWith("0")) cleanTel = "+33" + cleanTel.slice(1);
-      params.set("phone", cleanTel);
-    }
-    const sd = isoFromFR(dateDebutFR), ed = isoFromFR(dateFinFR);
-    if(sd) params.set("startDate", sd);
-    if(ed) params.set("endDate", ed);
-    // Description courte sans em-dash (qui passe parfois mal en URL)
-    params.set("description", `Caution Villa Mandalika ${dateDebutFR} - ${dateFinFR}`);
-    params.set("language", (localStorage.getItem(SWK_LANG) || "FR").toUpperCase());
-    params.set("ctrlKey", ctrlKey);
-
-    const link = base + "?" + params.toString();
-    $("swiklyLink").value = link;
-    $("swiklyStatus").innerHTML = `✅ Lien signé localement (${env}, ${link.length} chars) ·
-      <a href="${link}" target="_blank" rel="noopener" style="color:var(--accent2);text-decoration:underline">🔗 Tester le lien</a> ·
-      <button type="button" id="swiklyCopyBtn" class="ghost" style="padding:2px 8px;font-size:11px;display:inline-block;margin-left:4px">📋 Copier</button>`;
-    const copyBtn = document.getElementById("swiklyCopyBtn");
+    $("cautionLink").value = link;
+    $("myposStatus").innerHTML = '✅ Lien signé (RSA, ' + link.length + ' chars) · ' +
+      '<a href="' + link + '" target="_blank" rel="noopener" style="color:var(--accent2);text-decoration:underline">🔗 Tester</a> · ' +
+      '<button type="button" id="myposCopyBtn" class="ghost" style="padding:2px 8px;font-size:11px;display:inline-block;margin-left:4px">📋 Copier</button>';
+    const copyBtn = document.getElementById("myposCopyBtn");
     if(copyBtn) copyBtn.addEventListener("click", () => {
       navigator.clipboard.writeText(link).then(() => toast("✅ Lien copié.", "ok"));
     });
-    toast("✅ Lien Swikly généré. Teste-le avant de l'envoyer au client.", "ok");
-  }catch(err){
+    toast("✅ Lien myPOS généré. Testez-le avant de l'envoyer au client.", "ok");
+  } catch(err){
     console.error(err);
-    $("swiklyStatus").textContent = "⚠️ Erreur : " + (err.message || err);
-    toast("Erreur génération Swikly.", "err");
+    $("myposStatus").textContent = "⚠️ Erreur : " + (err.message || err);
+    toast("Erreur génération myPOS.", "err");
   }
 }
-$("swiklyGenBtn").addEventListener("click", generateSwiklyLink);
-loadSwiklyConfig();
+$("myposGenBtn").addEventListener("click", generateMyPOSLink);
+loadMyPOSConfig();
 
 /* ============================================================
    SIGNATURE NUMÉRIQUE (sauvegarde locale)
