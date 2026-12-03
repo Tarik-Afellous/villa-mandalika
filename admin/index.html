@@ -4562,7 +4562,7 @@ $("genBtn").addEventListener("click", () => {
       has_extras: extras.length > 0,
       extras: extras,
       total_extras: totalExtrasStr,
-      swikly_link: ($("swiklyLink").value.trim() || "https://v2.swik.link/iX2hc6L"),
+      caution_link: ($("cautionLink").value.trim() || ""),
       caution_amount: getCautionAmount(),
       societe: $("societe").value.trim(),
       societeForme: $("societeForme").value.trim(),
@@ -6459,8 +6459,9 @@ function buildContratPdfDef(d){
   c.push(...articleHeader(nextArt++, 'Caution — empreinte bancaire'));
   const cautionEur = d.caution_amount || 2000;
   const cautionFmt = cautionEur.toLocaleString('fr-FR').replace(/ /g, ' ');
-  c.push(`Le Locataire devra obligatoirement procéder, avant son entrée dans les lieux, à une empreinte bancaire d'un montant de ${cautionFmt} € via la plateforme sécurisée SWIKLY, partenaire du Bailleur, en cliquant sur le lien suivant :`);
-  const swiklyHref = d.swikly_link || 'https://v2.swik.link/iX2hc6L';
+  c.push(`Le Locataire devra obligatoirement procéder, avant son entrée dans les lieux, à une empreinte bancaire d'un montant de ${cautionFmt} € via la plateforme de paiement sécurisée mise à disposition par le Bailleur, en cliquant sur le lien suivant :`);
+  const cautionHref = d.caution_link || '';
+  if(cautionHref) {
   c.push({
     unbreakable: true,
     stack: [
@@ -6468,7 +6469,7 @@ function buildContratPdfDef(d){
         table: { widths: ['*'], body: [[{
           text: 'CLIQUEZ ICI POUR DEPOSER LA CAUTION',
           bold: true, fontSize: 12, color: '#fff', characterSpacing: 1.5,
-          link: swiklyHref,
+          link: cautionHref,
           alignment: 'center',
           fillColor: NAVY,
           margin: [0, 14, 0, 14],
@@ -6480,7 +6481,7 @@ function buildContratPdfDef(d){
       {
         text: [
           { text: 'Lien : ', color: NAVY, fontSize: 7.5, bold: true },
-          { text: swiklyHref, link: swiklyHref, color: GOLD, fontSize: 7.5, decoration: 'underline' }
+          { text: cautionHref, link: cautionHref, color: GOLD, fontSize: 7.5, decoration: 'underline' }
         ],
         alignment: 'center',
         margin: [40, 6, 40, 0]
@@ -6488,6 +6489,9 @@ function buildContratPdfDef(d){
     ],
     margin: [0, 12, 0, 12]
   });
+  } else {
+  c.push({ text: '(Lien de caution à générer — voir section Caution du formulaire)', italics: true, color: NAVY, alignment: 'center', margin: [0, 12, 0, 12] });
+  }
   c.push("Cette empreinte constitue une pré-autorisation bancaire sans débit, destinée à garantir la couverture de tout dommage, dégradation, non-respect du contrat, frais supplémentaires ou pénalité imputable au Locataire ou à ses invités. La validation de cette empreinte est une condition obligatoire d'accès à la propriété. À défaut, le Bailleur pourra refuser l'entrée dans les lieux, sans remboursement des sommes versées.");
   c.push({ text: "L'empreinte sera conservée pendant la durée de la location et libérée automatiquement sous 7 jours ouvrés après la sortie, sous réserve de l'absence de dommage ou de frais. En cas de manquement constaté, le Bailleur se réserve le droit de retenir tout ou partie de l'empreinte bancaire, sur présentation de justificatifs.", margin: [0, 4, 0, 4] });
   c.push({ text: [{ text: 'Le dépôt couvre notamment : ', bold: true, color: NAVY }, "dégradations, nuisances, intervention des forces de l'ordre, nettoyage exceptionnel, non-respect du règlement de copropriété, activité commerciale non autorisée, frais de sécurité engagés par le Bailleur, perte de location consécutive à une violation du contrat."] });
