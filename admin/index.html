@@ -935,6 +935,10 @@
   .cal-event.pending{background:#f3edfc;color:#5f37a8;border-left:3px solid #9b6be0;border-right:0}
   .cal-event.contrat-recu{background:#e6f5f8;color:#0f6f80;border-left:3px solid #2bb3c9}
   .cal-event.valide{background:#eaf6ef;color:#1f7a4d;border-left:3px solid #2e9e63}
+  .cal-event.plat-booking{background:#e8eef7;color:#003580;border-left:3px solid #003580}
+  .cal-event.plat-agoda{background:#fbeee6;color:#9a3412;border-left:3px solid #c2410c}
+  .cal-event.plat-abritel{background:#f1f3e6;color:#4d5a1f;border-left:3px solid #6b7c2f}
+  .cal-event.plat-greengo{background:#eef5e6;color:#3f6212;border-left:3px solid #4d7c0f}
   .cal-event.half-pm{border-left:0;border-right:3px solid currentColor}
   body.user-menage .cal-event.menage{background:#fdf0f6 !important;color:#a3246b !important}
   body.user-viewer #bookingModal input,body.user-viewer #bookingModal select,body.user-viewer #bookingModal textarea{background:var(--sunk) !important}
@@ -942,6 +946,7 @@
   .cal-legend.airbnb{background:#e0484d}.cal-legend.manual{background:#9aa1ad}.cal-legend.visite{background:#e8892f}
   .cal-legend.blocage{background:#c9cdd4}.cal-legend.menage{background:#e879b0}.cal-legend.pending{background:#9b6be0}
   .cal-legend.contrat-recu{background:#2bb3c9}.cal-legend.valide{background:#2e9e63}
+  .cal-legend.plat-booking{background:#003580}.cal-legend.plat-agoda{background:#c2410c}.cal-legend.plat-abritel{background:#6b7c2f}
 
   /* ---------- Listes ---------- */
   .booking-row{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px}
@@ -1382,6 +1387,9 @@
         <span style="flex:1"></span>
         <span style="font-size:11px;color:var(--muted)">
           <span class="cal-legend airbnb"></span> Airbnb &nbsp;
+          <span class="cal-legend plat-booking"></span> Booking &nbsp;
+          <span class="cal-legend plat-agoda"></span> Agoda &nbsp;
+          <span class="cal-legend plat-abritel"></span> Abritel &nbsp;
           <span class="cal-legend manual"></span> Direct &nbsp;
           <span class="cal-legend pending"></span> 📩 Devis envoyé (à relancer) &nbsp;
           <span class="cal-legend contrat-recu"></span> Contrat reçu &nbsp;
@@ -7442,6 +7450,117 @@ function eventClass(b){
   return "manual";
 }
 
+/* ============================================================
+   CALENDRIER SANS DOUBLONS (affichage seulement)
+   Une même nuit pouvait apparaître 3 fois : le devis envoyé au client, la réservation
+   Booking, et le blocage qu'Airbnb pose en écho parce que les dates sont prises ailleurs.
+   Cette fonction choisit ce que le CALENDRIER dessine. Elle ne supprime et ne modifie
+   rien : la liste des réservations, les fiches, les données et la synchro restent intactes,
+   et un séjour caché ici reste accessible depuis la « Liste des réservations ».
+   Règles :
+   1. « Réservation confirmée » = toute réservation venue d'une plateforme (Airbnb, Booking,
+      Abritel, Agoda, GreenGo… : source autre que « manual »), ou une réservation directe
+      dont le dossier est « Validé » ou « Contrat reçu » (eventClass = valide / contrat-recu).
+   2. Un « Devis envoyé » (eventClass = pending) qui partage au moins une nuit avec une
+      réservation confirmée n'est plus dessiné : la date est prise, le devis n'a plus d'intérêt.
+   3. Une entrée Airbnb sans nom (titre « Airbnb ») dont TOUTES les nuits sont déjà prises
+      par d'autres réservations confirmées non-Airbnb n'est plus dessinée : c'est le blocage
+      qu'Airbnb pose en miroir. S'il reste une seule nuit couverte par rien, elle reste.
+   4. Nom du client : quand un devis masqué (règle 2) chevauche une réservation de plateforme
+      au titre générique (« Airbnb », « Booking », vide…), c'est le même client qui a fini par
+      réserver sur la plateforme : la réservation affichée prend le nom du client du devis.
+      Chaque devis donne son nom à une seule réservation, et chaque réservation au devis avec
+      lequel elle partage le plus de nuits. Le nom n'est posé que sur une COPIE d'affichage
+      (champ _nomDuDevis) : le titre enregistré ne change pas, et toucher la réservation
+      ouvre toujours la fiche de la plateforme (même identifiant).
+   Les règles ne s'appliquent qu'aux vues générales (Tout afficher, Réservations, À venir,
+   Cette semaine). Sur un filtre précis (Airbnb, Saisies manuelles, devis…), tout reste visible.
+   Utilisée par la grille ordinateur (renderCalendar) et par la vue téléphone (CALENDRIER-MOBILE-A).
+   ============================================================ */
+function calendarVisibleBookings(list, filtre){
+  const tous = Array.isArray(list) ? list : [];
+  const f = filtre || "all";
+  if(!["all", "reservation", "upcoming", "week"].includes(f)) return tous.slice();
+  const estResa = b => b && b.dateDebut && (b.type === "reservation" || !b.type);
+  const estConfirmee = b => {
+    if(!estResa(b)) return false;
+    if(b.source && b.source !== "manual") return true;
+    const k = eventClass(b);
+    return k === "valide" || k === "contrat-recu";
+  };
+  // Nuits d'un séjour : du jour d'arrivée inclus au jour de départ exclu (séjour d'un jour = ce jour-là)
+  const nuitsDe = b => {
+    const debut = b.dateDebut, fin = b.dateFin || b.dateDebut;
+    if(!debut) return [];
+    if(fin <= debut) return [debut];
+    const out = [];
+    const d = new Date(debut + "T12:00:00");
+    for(let i = 0; i < 400; i++){
+      const iso = isoOfDate(d);
+      if(iso >= fin) break;
+      out.push(iso);
+      d.setDate(d.getDate() + 1);
+    }
+    return out;
+  };
+  const nuitsConfirmees = new Set();      // toutes plateformes + directes validées
+  const nuitsConfirmeesHorsAirbnb = new Set();
+  tous.forEach(b => {
+    if(!estConfirmee(b)) return;
+    nuitsDe(b).forEach(n => {
+      nuitsConfirmees.add(n);
+      if(b.source !== "airbnb") nuitsConfirmeesHorsAirbnb.add(n);
+    });
+  });
+  const airbnbSansNom = b => b.source === "airbnb" && !b.manualNamed && /^\s*(airbnb)?\s*$/i.test(b.title || "");
+  const devisMasques = [];
+  const visibles = tous.filter(b => {
+    if(!estResa(b)) return true;
+    // Règle 2 : devis envoyé sur des dates déjà réservées
+    if(eventClass(b) === "pending" && nuitsDe(b).some(n => nuitsConfirmees.has(n))){ devisMasques.push(b); return false; }
+    // Règle 3 : blocage Airbnb en miroir de dates entièrement prises ailleurs
+    if(airbnbSansNom(b)){
+      const n = nuitsDe(b);
+      if(n.length && n.every(x => nuitsConfirmeesHorsAirbnb.has(x))) return false;
+    }
+    return true;
+  });
+  // Règle 4 : le nom du client du devis va sur la réservation de plateforme sans nom qui reste affichée
+  const titreGenerique = b => !b.manualNamed &&
+    /^\s*(airbnb|booking(\.com)?|agoda|abritel|greengo|not\s*available|closed[^a-z]*|blocked|reserved|booked)?\s*$/i.test(b.title || "");
+  const cibles = visibles.filter(b => estResa(b) && b.source && b.source !== "manual" && titreGenerique(b));
+  const paires = [];
+  devisMasques.forEach(d => {
+    const nd = new Set(nuitsDe(d));
+    if(!(d.title || "").trim()) return;
+    cibles.forEach(c => {
+      const communes = nuitsDe(c).filter(n => nd.has(n)).length;
+      if(communes > 0) paires.push({ d, c, communes, ecart: Math.abs(new Date(d.dateDebut) - new Date(c.dateDebut)) });
+    });
+  });
+  // Les plus fortes correspondances d'abord (plus de nuits en commun, puis arrivées les plus proches)
+  paires.sort((a, b) => b.communes - a.communes || a.ecart - b.ecart);
+  const nomPour = new Map(), devisUtilises = new Set();
+  paires.forEach(p => {
+    if(nomPour.has(p.c) || devisUtilises.has(p.d)) return;
+    nomPour.set(p.c, p.d.title.trim());
+    devisUtilises.add(p.d);
+  });
+  return visibles.map(b => nomPour.has(b)
+    ? Object.assign({}, b, { title: nomPour.get(b), _nomDuDevis: nomPour.get(b), _titrePlateforme: b.title || "" })
+    : b);
+}
+
+/* Couleur du calendrier : comme eventClass(), sauf qu'une réservation Booking / Agoda /
+   Abritel / GreenGo sans statut de dossier (classe « manual ») prend la couleur de sa
+   plateforme au lieu du gris « Direct ». eventClass() reste inchangée pour le reste de l'appli. */
+const CAL_PLATEFORMES = { booking: "Booking", agoda: "Agoda", abritel: "Abritel", greengo: "GreenGo" };
+function calendarEventClass(b){
+  const k = eventClass(b);
+  if(k === "manual" && b && CAL_PLATEFORMES[b.source] && (b.type === "reservation" || !b.type)) return "plat-" + b.source;
+  return k;
+}
+
 // Crée (ou met à jour) une réservation sur le calendrier à partir du contrat actuellement
 // généré en silent mode + envoyé par mail. Appelée APRÈS un envoi mail réussi pour matérialiser
 // la résa avec statut "contrat_envoye" (violet/lavande) en attente de contre-signature.
@@ -7575,10 +7694,12 @@ function renderCalendar(){
   // (check-out) de réservation, pour que les femmes de ménage sachent exactement quand
   // intervenir. Clic sur le marqueur = ouvre la fiche client (lecture seule).
   const _calRole = (typeof currentUser === "function" && currentUser()) ? currentUser().role : null;
-  let calBookingsSource = bookings;
+  // Sans doublons : voir calendarVisibleBookings() (affichage seulement, données intactes)
+  const _calVisibles = calendarVisibleBookings(bookings, calFilterType);
+  let calBookingsSource = _calVisibles;
   if(_calRole === "menage"){
     const cleaning = [];
-    bookings.forEach(b => {
+    _calVisibles.forEach(b => {
       if(!b) return;
       // On ignore les notes, blocages et visites (pas de ménage associé)
       if(b.type === "note" || b.type === "blocage" || b.type === "visite") return;
@@ -7648,7 +7769,7 @@ function renderCalendar(){
       html += '<div class="day-events">';
       const MAX_VISIBLE = 4;
       evts.slice(0, MAX_VISIBLE).forEach(ev => {
-        const evCls = "cal-event " + eventClass(ev);
+        const evCls = "cal-event " + calendarEventClass(ev);
         let titleBase = ev.title || (ev.type === "blocage" ? "Bloqué" : "Event");
         // Préfixe source plateforme (Airbnb / Booking / Agoda / Abritel) — toujours visible
         // pour qu'on sache d'où vient la résa, même après enrichissement du nom.
@@ -7695,7 +7816,7 @@ function renderCalendar(){
         }
         txt += titleBase;
         txt = txt.slice(0, 45);
-        const tooltip = (_evStat === "devis_envoye" ? "📩 Devis envoyé — à relancer · " : "") + (ev.source ? (ev.source.toUpperCase() + " · ") : "") + (ev.heureDebut ? (ev.heureDebut + (ev.heureFin ? "-" + ev.heureFin : "") + " · ") : "") + (ev.title || "");
+        const tooltip = (ev._nomDuDevis ? "Réservation " + (CAL_PLATEFORMES[ev.source] || "Airbnb") + " · client du devis : " + ev._nomDuDevis + " · " : "") + (_evStat === "devis_envoye" ? "📩 Devis envoyé — à relancer · " : "") + (ev.source ? (ev.source.toUpperCase() + " · ") : "") + (ev.heureDebut ? (ev.heureDebut + (ev.heureFin ? "-" + ev.heureFin : "") + " · ") : "") + (ev.title || "");
         html += '<div class="' + evCls + halfCls + '" data-id="' + ev.id + '" title="' + tooltip.replace(/"/g,"&quot;") + '">' + txt + '</div>';
       });
       if(evts.length > MAX_VISIBLE) html += '<div class="cal-more">+' + (evts.length - MAX_VISIBLE) + ' autre' + (evts.length-MAX_VISIBLE>1?"s":"") + '</div>';
@@ -17693,6 +17814,7 @@ if(__origApplyPayload){
   .cb-more{font-size:10px;font-weight:600;color:var(--muted);text-align:center;line-height:1;margin-top:3px}
   .k-airbnb{background:#e0484d}.k-manual{background:#9aa1ad}.k-pending{background:#9b6be0}.k-contrat-recu{background:#2bb3c9}
   .k-valide{background:#2e9e63}.k-visite{background:#e8892f}.k-menage{background:#e879b0}.k-blocage{background:#c9cdd4}.k-note{background:#4fb98a}
+  .k-plat-booking{background:#003580}.k-plat-agoda{background:#c2410c}.k-plat-abritel{background:#6b7c2f}.k-plat-greengo{background:#4d7c0f}
 
   /* Séjours du jour touché */
   .pa-panel{display:block;margin-top:16px}
@@ -17705,6 +17827,8 @@ if(__origApplyPayload){
   .pa-card.k-airbnb::before{background:#e0484d}.pa-card.k-pending::before{background:#9b6be0}.pa-card.k-contrat-recu::before{background:#2bb3c9}
   .pa-card.k-valide::before{background:#2e9e63}.pa-card.k-visite::before{background:#e8892f}.pa-card.k-menage::before{background:#e879b0}
   .pa-card.k-blocage::before{background:#c9cdd4}.pa-card.k-note::before{background:#4fb98a}.pa-card.k-manual::before{background:#9aa1ad}
+  .pa-card.k-plat-booking::before{background:#003580}.pa-card.k-plat-agoda::before{background:#c2410c}
+  .pa-card.k-plat-abritel::before{background:#6b7c2f}.pa-card.k-plat-greengo::before{background:#4d7c0f}
   .pa-card[class*="k-"]{background-color:#fff}
   .pa-card:active{background:var(--sunk)}
   .pa-name{font-size:16px;font-weight:600;color:var(--ink);line-height:1.3;overflow-wrap:anywhere}
@@ -17728,8 +17852,16 @@ if(__origApplyPayload){
   var MON_S = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
   var KIND = {
     "airbnb":["Airbnb"], "manual":["Direct"], "pending":["Devis envoyé"], "contrat-recu":["Contrat reçu"],
-    "valide":["Validé"], "visite":["Visite"], "menage":["Ménage"], "blocage":["Blocage"], "note":["Note"]
+    "valide":["Validé"], "visite":["Visite"], "menage":["Ménage"], "blocage":["Blocage"], "note":["Note"],
+    "plat-booking":["Booking"], "plat-agoda":["Agoda"], "plat-abritel":["Abritel"], "plat-greengo":["GreenGo"]
   };
+  /* Étiquette : nom de la plateforme pour Booking/Agoda/Abritel/GreenGo, même si le dossier a un statut */
+  function kindLabel(e){
+    var lbl = (KIND[e.kind] || ["Autre"])[0];
+    var plat = (typeof CAL_PLATEFORMES !== "undefined") ? CAL_PLATEFORMES[e.b && e.b.source] : null;
+    if(plat && e.kind.indexOf("plat-") !== 0) lbl = plat + " · " + lbl;
+    return lbl;
+  }
   function pISO(s){ var p = s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
   function dayDiff(a, b){ return Math.round((pISO(b) - pISO(a)) / 864e5); }
   function addDays(iso, n){ var d = pISO(iso); d.setDate(d.getDate() + n); return isoOfDate(d); }
@@ -17750,10 +17882,12 @@ if(__origApplyPayload){
     var we = new Date(ws); we.setDate(ws.getDate() + 6);
     var wsI = isoOfDate(ws), weI = isoOfDate(we);
     var role = (typeof currentUser === "function" && currentUser()) ? currentUser().role : null;
-    var src = bookings;
+    // Sans doublons : mêmes règles que la grille ordinateur (calendarVisibleBookings)
+    var visibles = (typeof calendarVisibleBookings === "function") ? calendarVisibleBookings(bookings, f) : bookings;
+    var src = visibles;
     if(role === "menage"){
       src = [];
-      bookings.forEach(function(b){
+      visibles.forEach(function(b){
         if(!b || b.type === "note" || b.type === "blocage" || b.type === "visite") return;
         if(b.type === "menage"){ src.push(b); return; }
         var co = b.dateFin || b.dateDebut; if(!co) return;
@@ -17774,7 +17908,7 @@ if(__origApplyPayload){
       if(f === "week" && (e < wsI || s > weI)) return;
       var resa = (b.type === "reservation" || !b.type);
       out.push({ id:b.id, title:b.title || (b.type === "blocage" ? "Bloqué" : "Sans nom"), start:s, end:e,
-                 multi:e > s, half:(resa && e > s), resa:resa, kind:eventClass(b), b:b });
+                 multi:e > s, half:(resa && e > s), resa:resa, kind:(typeof calendarEventClass === "function" ? calendarEventClass(b) : eventClass(b)), b:b });
     });
     return out;
   }
@@ -17894,7 +18028,7 @@ if(__origApplyPayload){
       }
       h += '<div class="pa-card k-' + e.kind + '" role="button" tabindex="0" data-id="' + esc(e.id) + '">' +
            '<div class="pa-name">' + esc(e.title) + '</div><div class="pa-when">' + esc(when) + '</div>' +
-           '<div class="pa-meta"><span class="pa-chip"><i class="k-' + e.kind + '"></i>' + esc((KIND[e.kind] || ["Autre"])[0]) + '</span>' + meta + '</div></div>';
+           '<div class="pa-meta"><span class="pa-chip"><i class="k-' + e.kind + '"></i>' + esc(kindLabel(e)) + '</span>' + meta + '</div></div>';
     });
     if(canAdd()) h += '<div class="pa-add" role="button" tabindex="0">+ Nouvelle réservation le ' + esc(fShort(selA)) + '</div>';
     panel.innerHTML = h;
