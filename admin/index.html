@@ -11035,7 +11035,7 @@ function extractEmailFromText(text){
   let m;
   while((m = re.exec(text)) !== null){
     const email = m[1].toLowerCase();
-    if(/airbnb|booking|agoda|abritel|vrbo|homeaway|noreply|no-reply|automated|notification|swikly|stevents/.test(email)) continue;
+    if(/airbnb|booking|agoda|abritel|vrbo|homeaway|noreply|no-reply|automated|notification|swikly|mypos|stevents/.test(email)) continue;
     return m[1];
   }
   return "";
@@ -11714,7 +11714,7 @@ async function saveAirbnbNames(){
 (function(){ const b = document.getElementById("airbnbNamerBtn"); if(b) b.addEventListener("click", renderAirbnbNamer); })();
 
 // Détermine si un email/PJ correspond à un VRAI contrat (envoyé ou signé)
-// On exclut : Airbnb (notifications), Swikly (prélèvements), Booking, etc.
+// On exclut : Airbnb (notifications), myPOS/Swikly (prélèvements), Booking, etc.
 // On garde si l'objet OU le nom de fichier contient un mot-clé contrat/devis.
 function isContractMail(item){
   const subj = (item.subject || "").toLowerCase();
