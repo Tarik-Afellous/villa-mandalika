@@ -3139,45 +3139,46 @@
     </details>
   </section>
 
-  <!-- CONFIG SWIKLY (collapsible) — signature locale SHA-256 -->
+  <!-- CONFIG myPOS (collapsible) — signature locale RSA -->
   <section class="card">
-    <details class="extras-details" id="swiklyDetails">
+    <details class="extras-details" id="myposDetails">
       <summary class="extras-summary-bar">
-        <span class="extras-title"><span class="step">⚙️</span> Configuration Swikly <span class="extras-pill" id="swiklyPill">non configurée</span></span>
+        <span class="extras-title"><span class="step">⚙️</span> Configuration myPOS <span class="extras-pill" id="myposPill">non configurée</span></span>
         <span class="extras-chev">▾</span>
       </summary>
-      <p class="hint" style="margin-top:14px">Génération de liens caution signés localement (SHA-256). Récupère ton <strong>userId</strong> et ton <strong>Link Secret</strong> dans ton compte Swikly → onglet <em>Apps et Intégrations</em> → <em>Développeur</em>. Aucun appel réseau, aucune donnée transmise — tout reste dans ton navigateur.</p>
+      <p class="hint" style="margin-top:14px">Génération de liens pré-autorisation signés localement (RSA-SHA256). Récupère ton <strong>SID</strong>, <strong>Wallet Number</strong>, <strong>Key Index</strong> et ta <strong>clé privée</strong> dans ton espace <a href="https://merchant.mypos.com/" target="_blank" rel="noopener" style="color:var(--accent)">merchant.mypos.com</a> → <em>Développeurs</em> → <em>API &amp; Clés</em>. Aucun appel réseau, aucune donnée transmise — tout reste dans ton navigateur.</p>
       <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
         <div>
-          <label>Environnement</label>
-          <select id="swiklyEnv" style="width:100%;background:var(--sunk);border:1px solid var(--line);color:var(--txt);padding:10px 12px;border-radius:8px;font-size:14px">
-            <option value="production">Production (app.v2.swikly.com)</option>
-            <option value="sandbox">Sandbox (app.sandbox.swikly.com) — tests</option>
-          </select>
+          <label>SID (Store ID)</label>
+          <input type="text" id="myposSid" placeholder="000000000000000">
         </div>
         <div>
-          <label>userId Swikly (Id du compte)</label>
-          <input type="text" id="swiklyUserId" placeholder="89472b3a-63c2-4da9-…">
+          <label>Wallet Number</label>
+          <input type="text" id="myposWallet" placeholder="61938166610">
         </div>
         <div>
-          <label>Link Secret (Secret du lien)</label>
-          <input type="password" id="swiklySecret" placeholder="11eea94cfb31171572f441fbfd8200f8">
+          <label>Key Index</label>
+          <input type="text" id="myposKeyIndex" placeholder="1" value="1">
+        </div>
+        <div>
+          <label>Clé privée RSA (PEM)</label>
+          <textarea id="myposPrivKey" rows="4" placeholder="-----BEGIN RSA PRIVATE KEY-----&#10;MIIEpAIBAAKCA...&#10;-----END RSA PRIVATE KEY-----" style="width:100%;font-family:monospace;font-size:11px;background:var(--sunk);border:1px solid var(--line);color:var(--txt);padding:10px;border-radius:8px;resize:vertical"></textarea>
           <p class="hint" style="font-size:11px;margin:4px 0 0">⚠️ Sensible — reste uniquement sur cet ordinateur (localStorage du navigateur).</p>
         </div>
         <div>
           <label>Montant caution par défaut (€)</label>
-          <input type="number" id="swiklyAmount" min="0" step="1" placeholder="2000" value="2000">
+          <input type="number" id="myposAmount" min="0" step="1" placeholder="2000" value="2000">
         </div>
         <div>
-          <label>Langue affichée du formulaire Swikly</label>
-          <select id="swiklyLang" style="width:100%;background:var(--sunk);border:1px solid var(--line);color:var(--txt);padding:10px 12px;border-radius:8px;font-size:14px">
-            <option value="FR">Français</option>
-            <option value="EN">English</option>
+          <label>Langue du formulaire de paiement</label>
+          <select id="myposLang" style="width:100%;background:var(--sunk);border:1px solid var(--line);color:var(--txt);padding:10px 12px;border-radius:8px;font-size:14px">
+            <option value="fr">Français</option>
+            <option value="en">English</option>
           </select>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="primary" id="swiklySaveBtn" style="padding:8px 14px;font-size:13px">💾 Enregistrer</button>
-          <button type="button" class="ghost" id="swiklyClearBtn" style="padding:8px 14px;font-size:13px">Effacer</button>
+          <button type="button" class="primary" id="myposSaveBtn" style="padding:8px 14px;font-size:13px">💾 Enregistrer</button>
+          <button type="button" class="ghost" id="myposClearBtn" style="padding:8px 14px;font-size:13px">Effacer</button>
         </div>
       </div>
     </details>
