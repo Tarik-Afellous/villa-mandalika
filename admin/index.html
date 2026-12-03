@@ -7234,7 +7234,7 @@ function switchTab(tabId){
     // On ignore les champs des onglets qui n'affectent pas le contrat
     // (devis "dv_*", config interne "swikly/gmail/sync", recherche société, etc.)
     const id = t.id || "";
-    if(/^(dv_|sync|gmail|vision|swikly|ical|gh|prop_|cf_|ue_|ic_|ex_|setup|login|acYear|acFilter|calFilter)/.test(id)) return;
+    if(/^(dv_|sync|gmail|vision|mypos|ical|gh|prop_|cf_|ue_|ic_|ex_|setup|login|acYear|acFilter|calFilter)/.test(id)) return;
     if(t.closest && (t.closest("#bookingModal") || t.closest("#t-settings") || t.closest('[data-tab="t-quote"]'))) return;
     window.__autoGenDoneForCurrentEdit = false;
   };
@@ -7770,7 +7770,7 @@ $("calFilter").addEventListener("change", renderCalendar);
    de contrat. Le bouton « Modifier » de l'historique le recharge
    pour pouvoir corriger une erreur puis régénérer.
    ============================================================ */
-const CONTRACT_FORM_IDS = ["nom","cni","societe","societeForme","societeSiret","societeAdresse","societeTva","adresseRue","adresseCP","adresseVille","email","email2","telephone","telephone2","repNom","repAdresse","repEmail","repTelephone","dateDebut","heureDebut","dateFin","heureFin","personnesJour","personnesNuit","dateSignature","dateEvenement","personnesEvenement","heureEvenementDebut","heureEvenementFin","total","solde","montantMode","ribSelect","swiklyLink","cautionPreset","cautionCustom"];
+const CONTRACT_FORM_IDS = ["nom","cni","societe","societeForme","societeSiret","societeAdresse","societeTva","adresseRue","adresseCP","adresseVille","email","email2","telephone","telephone2","repNom","repAdresse","repEmail","repTelephone","dateDebut","heureDebut","dateFin","heureFin","personnesJour","personnesNuit","dateSignature","dateEvenement","personnesEvenement","heureEvenementDebut","heureEvenementFin","total","solde","montantMode","ribSelect","cautionLink","cautionPreset","cautionCustom"];
 
 function captureContractForm(){
   try{
