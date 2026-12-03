@@ -13447,8 +13447,8 @@ function buildCloudPayload(){
       // d'inactivité → la clé disparaissait "à chaque fois"). RÈGLE DE SÛRETÉ côté pull :
       // on ne restaure QUE si le local est vide → jamais d'écrasement d'une clé fraîche.
       vision_apikey: localStorage.getItem(VIZ_KEY) || null,
-      // Swikly Link Secret
-      swikly_secret: localStorage.getItem("stevents_swikly_secret") || null,
+      // myPOS Private Key
+      mypos_privkey: localStorage.getItem(MPS_PRIVKEY) || null,
       // Gmail OAuth — Client ID + compte connecté seulement (le token est STRICTEMENT LOCAL,
       // pas dans le Gist : il est valide 1h et propre à chaque device. Le pousser au Gist provoquait
       // l'écrasement du token frais par un vieux token expiré au prochain pull).
@@ -13488,11 +13488,12 @@ function applyCloudPayload(data){
     }
     if(data.settings){
       const s = data.settings;
-      if(s.swikly){
-        if(s.swikly.userId) localStorage.setItem(SWK_USER, s.swikly.userId);
-        if(s.swikly.env) localStorage.setItem(SWK_ENV, s.swikly.env);
-        if(s.swikly.amount) localStorage.setItem(SWK_AMOUNT, s.swikly.amount);
-        if(s.swikly.lang) localStorage.setItem(SWK_LANG, s.swikly.lang);
+      if(s.mypos){
+        if(s.mypos.sid) localStorage.setItem(MPS_SID, s.mypos.sid);
+        if(s.mypos.wallet) localStorage.setItem(MPS_WALLET, s.mypos.wallet);
+        if(s.mypos.keyIndex) localStorage.setItem(MPS_KEYIDX, s.mypos.keyIndex);
+        if(s.mypos.amount) localStorage.setItem(MPS_AMOUNT, s.mypos.amount);
+        if(s.mypos.lang) localStorage.setItem(MPS_LANG, s.mypos.lang);
       }
       if(s.ical_url) localStorage.setItem(ICAL_URL_KEY, s.ical_url);
       if(s.public_url) localStorage.setItem(PUBLIC_URL_KEY, s.public_url);
