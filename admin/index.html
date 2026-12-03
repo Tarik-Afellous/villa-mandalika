@@ -16525,10 +16525,10 @@ function buildEmailBodyHtml(bodyText, signUrl){
     '</div>';
   }
   let cautionBlock = '';
-  const swiklyMatch = bodyText.match(/https:\/\/v2\.swik\.link\/\S+/);
-  if(swiklyMatch){
+  const cautionMatch = bodyText.match(/https:\/\/stevents-app\.pages\.dev\/caution\/\?\S+/) || bodyText.match(/https:\/\/v2\.swik\.link\/\S+/);
+  if(cautionMatch){
     cautionBlock = '<div style="text-align:center;margin:16px 0 20px">' +
-      '<a href="' + swiklyMatch[0].replace(/"/g, '&quot;') + '" style="display:inline-block;padding:14px 32px;background:#b8924c;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold;font-size:14px;letter-spacing:0.5px">' +
+      '<a href="' + cautionMatch[0].replace(/"/g, '&quot;') + '" style="display:inline-block;padding:14px 32px;background:#b8924c;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold;font-size:14px;letter-spacing:0.5px">' +
       '&#128737;&#65039; Déposer la caution' +
       '</a>' +
     '</div>';
