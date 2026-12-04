@@ -8267,6 +8267,7 @@ function renderBookings(){
         if(_status === "contrat_envoye") tags.push('<span class="booking-tag" style="background:rgba(192,132,252,0.18);color:#6b3fb5">📨 Contrat envoyé · en attente</span>');
         else if(_status === "signe_client") tags.push('<span class="booking-tag" style="background:rgba(192,132,252,0.18);color:#6b3fb5">✍️ Signé client · à contre-signer</span>');
         else if(_status === "confirme") tags.push('<span class="booking-tag tag-paid">✅ Contrat confirmé</span>');
+        else if(_status === "annule") tags.push('<span class="booking-tag" style="background:rgba(239,68,68,0.15);color:#b91c1c">❌ Annulé</span>');
       }
       const payStatus = bookingPaymentStatus(b);
       if(payStatus === "paid") tags.push('<span class="booking-tag tag-paid">✓ Acomptes payés</span>');
