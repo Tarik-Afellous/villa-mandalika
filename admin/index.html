@@ -7498,6 +7498,7 @@ function eventClass(b){
   // Réservations directes : couleur selon le statut du dossier
   if(b.type === "reservation" || !b.type){
     const s = bookingStatus(b);
+    if(s === "annule") return "annule";
     if(s === "devis_envoye") return "pending";
     if(s === "contrat_recu") return "contrat-recu";
     if(s === "valide") return "valide";
@@ -8226,8 +8227,8 @@ function openBookingModal(id){
   const badgeEl = $("bk_statusBadge");
   if(_bkStat && id){
     const _hasSentContract = (b.contracts || []).some(c => c && c.sentByMail);
-    const _statLabels = { nouveau:"⏳ Nouveau — pas de contrat", devis_envoye: _hasSentContract ? "📩 Devis envoyé — en attente retour client" : "📄 Contrat généré — pas encore envoyé", contrat_recu:"✍️ Contrat signé reçu — à contresigner", valide:"✅ Validé — contrat OK ou acompte payé" };
-    const _statColors = { nouveau:"rgba(161,161,170,0.15);color:#6b7483;border:1px solid rgba(161,161,170,0.3)", devis_envoye:"rgba(167,139,250,0.15);color:#5b3fb0;border:1px solid rgba(167,139,250,0.3)", contrat_recu:"rgba(34,211,238,0.15);color:#0f6f80;border:1px solid rgba(34,211,238,0.3)", valide:"rgba(34,197,94,0.15);color:#1f7a4d;border:1px solid rgba(34,197,94,0.3)" };
+    const _statLabels = { nouveau:"⏳ Nouveau — pas de contrat", devis_envoye: _hasSentContract ? "📩 Devis envoyé — en attente retour client" : "📄 Contrat généré — pas encore envoyé", contrat_recu:"✍️ Contrat signé reçu — à contresigner", valide:"✅ Validé — contrat OK ou acompte payé", annule:"❌ Contrat annulé" };
+    const _statColors = { nouveau:"rgba(161,161,170,0.15);color:#6b7483;border:1px solid rgba(161,161,170,0.3)", devis_envoye:"rgba(167,139,250,0.15);color:#5b3fb0;border:1px solid rgba(167,139,250,0.3)", contrat_recu:"rgba(34,211,238,0.15);color:#0f6f80;border:1px solid rgba(34,211,238,0.3)", valide:"rgba(34,197,94,0.15);color:#1f7a4d;border:1px solid rgba(34,197,94,0.3)", annule:"rgba(239,68,68,0.15);color:#b91c1c;border:1px solid rgba(239,68,68,0.3)" };
     badgeEl.textContent = _statLabels[_bkStat] || _bkStat;
     badgeEl.style.cssText = "display:block;margin-bottom:10px;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:600;text-align:center;background:" + (_statColors[_bkStat] || "transparent");
     // Paiement : indicateur sous le badge
