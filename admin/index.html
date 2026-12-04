@@ -2628,6 +2628,12 @@
     <button type="button" class="ghost" id="cp_edlBtn_inline" style="padding:10px 14px;font-size:13px;text-align:left;display:none;border-color:var(--accent2);color:var(--accent2)">📋 État des lieux</button>
     <button type="button" class="ghost" id="cp_countersignBtn_inline" style="padding:10px 14px;font-size:13px;text-align:left;background:rgba(184,146,76,0.15);border-color:var(--accent2);color:var(--accent2)">✍️ Contrat contresigné</button>
     <!-- Zone de gestion -->
+    <button type="button" class="ghost" id="cancelContractBtn" style="padding:10px 14px;font-size:13px;text-align:left;color:var(--err);border-color:var(--err);background:rgba(239,68,68,0.08)">❌ Annuler le contrat</button>
+    <div id="cancelledInfo" style="display:none;padding:10px 14px;border-radius:8px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.3);font-size:12px;color:var(--err)">
+      <strong>❌ Contrat annulé</strong>
+      <span id="cancelledRefundInfo" style="display:block;margin-top:4px"></span>
+      <button type="button" class="ghost" id="uncancelContractBtn" style="margin-top:8px;padding:4px 10px;font-size:11px;color:var(--ok);border-color:var(--ok)">↩ Rétablir le contrat</button>
+    </div>
     <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
       <button type="button" class="ghost" id="removeFromCalBtn" style="flex:1;padding:8px 12px;font-size:12px;color:var(--err);border-color:var(--err)" title="Retire cette réservation du calendrier">🗑️ Retirer du calendrier</button>
       <button class="ghost" id="resetBtn" style="flex:1;padding:8px 12px;font-size:12px" title="Vider le formulaire">↺ Réinitialiser</button>
