@@ -871,6 +871,7 @@ footer{background:#222120;color:#D8D0C6;padding:64px 0 28px;}
     goBtn.addEventListener('click',function(){
       if(!(checkIn&&checkOut))return;
       var f=document.getElementById('dates');if(f)f.value='Du '+fmt(checkIn)+' au '+fmt(checkOut);
+      var de=document.getElementById('datesErr');if(de)de.classList.remove('on');
       var c=document.getElementById('contact');if(c)c.scrollIntoView({behavior:'smooth'});
       setTimeout(function(){var nm=document.getElementById('nom');if(nm)nm.focus();},600);
     });
