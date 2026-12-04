@@ -8105,6 +8105,7 @@ function editContractFromHistory(booking, ct){
   const snap = (ct && ct.formSnapshot) || (booking && booking.formSnapshot) || null;
   linkedBookingId = booking ? booking.id : null;
   window.__autoGenDoneForCurrentEdit = false;
+  if(typeof updateCancelledUI === "function") updateCancelledUI(booking);
   if(snap && restoreContractForm(snap)){
     if(typeof switchTab === "function") switchTab("t-identity");
     toast("✏️ Contrat chargé. Corrige les champs, puis va sur « 4. Contrat » pour régénérer.", "ok");
