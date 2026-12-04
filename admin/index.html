@@ -948,7 +948,7 @@
   .cal-legend{border-radius:50%}
   .cal-legend.airbnb{background:#e0484d}.cal-legend.manual{background:#9aa1ad}.cal-legend.visite{background:#e8892f}
   .cal-legend.blocage{background:#c9cdd4}.cal-legend.menage{background:#e879b0}.cal-legend.pending{background:#9b6be0}
-  .cal-legend.contrat-recu{background:#2bb3c9}.cal-legend.valide{background:#2e9e63}
+  .cal-legend.contrat-recu{background:#2bb3c9}.cal-legend.valide{background:#2e9e63}.cal-legend.annule{background:#ef4444}
   .cal-legend.plat-booking{background:#003580}.cal-legend.plat-agoda{background:#c2410c}.cal-legend.plat-abritel{background:#6b7c2f}
 
   /* ---------- Listes ---------- */
@@ -7471,6 +7471,8 @@ function isoOfDate(d){
 // - "valide"         : contre-signé OU au moins un acompte payé                    → vert
 function bookingStatus(b){
   if(!b) return "nouveau";
+  // Annulé : le contrat a été annulé
+  if(b.annule) return "annule";
   // Validé manuellement (ex : contrat déposé et marqué « validé »).
   if(b.confirmedManually) return "valide";
   const contracts = Array.isArray(b.contracts) ? b.contracts : [];
