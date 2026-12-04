@@ -5802,6 +5802,11 @@ function applyDocResult(r){
   const { type, data, fileName, raw } = r;
   if(type === "cni" || type === "passeport" || type === "titre_sejour"){
     const a = applyCniData(data);
+    // Si titre de séjour détecté → remplir aussi les champs dédiés
+    if(type === "titre_sejour" && a && a.numero){
+      if(!$("titreSejour").value) $("titreSejour").value = a.numero;
+      if(!$("titreSejPays").value) $("titreSejPays").value = "France";
+    }
     const summary = a && (a.nomFull || a.numero) ? `${a.nomFull || "(nom vide)"} · N° ${a.numero || "?"}` : "(rien d'extrait)";
     return { ok:!!a, fileName, type, summary, raw };
   }
@@ -12338,6 +12343,8 @@ async function applyClientData(data){
     $("nom").value = ((data.nom||"").toUpperCase() + " " + (data.prenom||"")).trim();
   }
   if(data.cni) $("cni").value = data.cni;
+  if(data.titreSejour) $("titreSejour").value = data.titreSejour;
+  if(data.titreSejPays) $("titreSejPays").value = data.titreSejPays;
   if(data.telephone) $("telephone").value = data.telephone;
   if(data.email) $("email").value = data.email;
   if(data.dateDebut) $("dateDebut").value = data.dateDebut;
