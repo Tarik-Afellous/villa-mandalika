@@ -6873,7 +6873,14 @@ function currentBailleurConfig(){
     ribs: [{ ...DEFAULT_RIB }, { ...DEFAULT_RIB_MYPOS }]
   };
   if(!c.ribs) c.ribs = [{ ...DEFAULT_RIB }, { ...DEFAULT_RIB_MYPOS }];
+  // Migration : retirer les anciens RIB (Qonto, Revolut) — déc. 2026
+  const oldLen = c.ribs.length;
+  c.ribs = c.ribs.filter(r => !/qonto|revolut/i.test(r.banque || "") && !/qonto|revolut/i.test(r.nom || ""));
+  // S'assurer que Wise et myPOS sont présents
+  if(!c.ribs.find(r => r.id === 'wise-default')) c.ribs.unshift({ ...DEFAULT_RIB });
   if(!c.ribs.find(r => r.id === 'mypos-default')) c.ribs.push({ ...DEFAULT_RIB_MYPOS });
+  // Sauvegarder si la migration a changé quelque chose
+  if(c.ribs.length !== oldLen) saveBailleurConfig(c);
   return c;
 }
 function renderRibs(){
