@@ -8351,7 +8351,8 @@ function addPayRow(p){
     '<input type="date" value="' + (p.dueDate || "") + '">' +
     '<select><option value="pending"' + (p.status==="pending"?" selected":"") + '>⏳ En attente</option>' +
     '<option value="paid"' + (p.status==="paid"?" selected":"") + '>✓ Payé</option>' +
-    '<option value="late"' + (p.status==="late"?" selected":"") + '>⚠ En retard</option></select>' +
+    '<option value="late"' + (p.status==="late"?" selected":"") + '>⚠ En retard</option>' +
+    '<option value="refunded"' + (p.status==="refunded"?" selected":"") + '>↩ Remboursé</option></select>' +
     '<button type="button" class="rm" title="Retirer">×</button>';
   row.querySelector(".rm").addEventListener("click", () => row.remove());
   $("bk_paiements").appendChild(row);
