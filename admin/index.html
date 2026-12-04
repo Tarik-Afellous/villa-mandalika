@@ -6024,7 +6024,9 @@ function removeCurrentContractFromCalendar(){
   let b = (typeof linkedBookingId !== "undefined" && linkedBookingId) ? bookings.find(x => x.id === linkedBookingId) : null;
   if(!b && fileName) b = bookings.find(x => (x.contracts || []).some(c => c && c.filename === fileName));
   if(!b && nom && dDeb) b = bookings.find(x => (x.title || "").trim().toUpperCase() === nom.toUpperCase() && x.dateDebut === dDeb);
-  if(!b){ toast("Ce contrat n'est pas (ou plus) sur le calendrier.", "err"); return; }
+  // Recherche plus souple : par nom seul (sans tenir compte de la date)
+  if(!b && nom) b = bookings.find(x => (x.title || "").trim().toUpperCase() === nom.toUpperCase());
+  if(!b){ toast("Ce contrat n'est pas (ou plus) sur le calendrier. Nom cherché : « " + nom + " », date : " + (dDeb || "—"), "err"); return; }
   if(!confirm("Retirer « " + (b.title || "cette réservation") + " » du calendrier ?\n\nLa réservation et son contrat seront supprimés. (Télécharge le PDF d'abord si tu veux le garder.)")) return;
   bookings = bookings.filter(x => x.id !== b.id);
   if(typeof linkedBookingId !== "undefined") linkedBookingId = null;
