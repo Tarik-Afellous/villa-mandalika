@@ -4567,6 +4567,8 @@ $("genBtn").addEventListener("click", () => {
       nom: $("nom").value.trim(),
       adresse: adresseFull,
       cni: $("cni").value.trim(),
+      titreSejour: $("titreSejour").value.trim(),
+      titreSejPays: $("titreSejPays").value.trim(),
       telephone: $("telephone").value.trim() + ($("telephone2").value.trim() ? " / " + $("telephone2").value.trim() : ""),
       email: $("email").value.trim() + ($("email2").value.trim() ? " / " + $("email2").value.trim() : ""),
       date_debut: fmtDateFR($("dateDebut").value),
@@ -6273,11 +6275,13 @@ function buildContratPdfDef(d){
     if(d.societeAdresse) c.push(field('Siège social', d.societeAdresse));
     c.push(field('Représentée par', d.nom));
     c.push(field('CNI / Passeport n°', d.cni));
+    if(d.titreSejour) c.push(field('Titre de séjour n°', d.titreSejour + (d.titreSejPays ? ' (' + d.titreSejPays + ')' : '')));
     c.push(field('Adresse représentant', d.adresse));
   } else {
     c.push(field('Nom / Dénomination', d.nom));
     c.push(field('Adresse', d.adresse));
     c.push(field('CNI / Passeport n°', d.cni));
+    if(d.titreSejour) c.push(field('Titre de séjour n°', d.titreSejour + (d.titreSejPays ? ' (' + d.titreSejPays + ')' : '')));
   }
   if(d.representePar && d.representePar.nom){
     c.push(field('Représenté par', d.representePar.nom));
