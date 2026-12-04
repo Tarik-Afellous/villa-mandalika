@@ -310,6 +310,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--taupe);b
 textarea{resize:vertical;min-height:92px;}
 form .btn{width:100%;margin-top:8px;}
 form .note{font-size:12px;color:var(--muted);text-align:center;margin-top:13px;}
+.dates-pick{display:flex;align-items:center;gap:10px;}
+.dates-pick input{flex:1;cursor:pointer;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%239e9689' stroke-width='1.4'%3E%3Crect x='2' y='3' width='14' height='13' rx='2'/%3E%3Cpath d='M2 7h14M6 1v4M12 1v4'/%3E%3C/svg%3E") no-repeat right 12px center;background-size:16px;}
+.dates-pick .pick-link{flex:none;font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--taupe);text-decoration:none;white-space:nowrap;transition:.2s;}
+.dates-pick .pick-link:hover{color:var(--ink);}
+.form-err{display:none;font-size:13px;color:#c0392b;margin-top:6px;padding:8px 12px;background:#fdf0ef;border:1px solid #f1c0ba;border-radius:4px;}
+.form-err.on{display:block;}
 
 /* ============ FOOTER ============ */
 footer{background:#222120;color:#D8D0C6;padding:64px 0 28px;}
@@ -693,7 +699,10 @@ footer{background:#222120;color:#D8D0C6;padding:64px 0 28px;}
             <option>Autre événement</option>
           </select>
         </div>
-        <div class="field"><label for="dates">Dates souhaitées</label><input id="dates" type="text" placeholder="ex. 12–14 déc."></div>
+        <div class="field"><label for="dates">Dates souhaitées</label>
+          <div class="dates-pick"><input id="dates" type="text" placeholder="Choisissez dans le calendrier" readonly><a href="#dispos" class="pick-link" id="pickDatesLink">Choisir ↑</a></div>
+          <div class="form-err" id="datesErr"></div>
+        </div>
       </div>
       <div class="field"><label for="msg">Votre message</label><textarea id="msg" placeholder="Nombre de personnes, horaires, précisions..."></textarea></div>
       <button type="submit" class="btn btn-solid">Envoyer ma demande</button>
@@ -781,12 +790,23 @@ footer{background:#222120;color:#D8D0C6;padding:64px 0 28px;}
   document.addEventListener('keydown',function(e){if(!lb.classList.contains('on'))return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')show(idx-1);if(e.key==='ArrowRight')show(idx+1);});
 
   var EMAIL='contact@villa-mandalika.fr';
+  var datesErr=document.getElementById('datesErr');
+  document.getElementById('pickDatesLink').addEventListener('click',function(e){
+    e.preventDefault();
+    document.getElementById('dispos').scrollIntoView({behavior:'smooth'});
+  });
+  document.getElementById('dates').addEventListener('click',function(){
+    document.getElementById('dispos').scrollIntoView({behavior:'smooth'});
+  });
   document.getElementById('devisForm').addEventListener('submit',function(e){
     e.preventDefault();
     var g=function(id){return (document.getElementById(id).value||'').trim();};
+    var dates=g('dates');
+    if(!dates){datesErr.textContent='Veuillez d’abord sélectionner vos dates dans le calendrier ci-dessus.';datesErr.classList.add('on');document.getElementById('dispos').scrollIntoView({behavior:'smooth'});return;}
+    datesErr.classList.remove('on');
     var sujet='Demande — '+g('type')+' — Villa Mandalika';
     var corps='Bonjour,\n\nJe souhaite des informations pour la Villa Mandalika.\n\n'+
-      'Projet : '+g('type')+'\nDates souhaitées : '+(g('dates')||'à préciser')+'\n'+
+      'Projet : '+g('type')+'\nDates souhaitées : '+dates+'\n'+
       'Nom : '+g('nom')+'\nTéléphone : '+(g('tel')||'-')+'\nEmail : '+g('email')+'\n\n'+
       'Message :\n'+(g('msg')||'-')+'\n\nMerci.';
     window.location.href='mailto:'+EMAIL+'?subject='+encodeURIComponent(sujet)+'&body='+encodeURIComponent(corps);
