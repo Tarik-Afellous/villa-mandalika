@@ -8615,6 +8615,7 @@ $("bk_useForContractBtn").addEventListener("click", () => {
   if(typeof togglePersonnesNuit === "function") togglePersonnesNuit();
   // Mémorise le lien : le prochain PDF généré sera attaché à cette réservation
   linkedBookingId = b.id;
+  if(typeof updateCancelledUI === "function") updateCancelledUI(b);
   $("bookingModal").style.display = "none";
   // Bascule sur l'onglet Identité pour que l'utilisateur voie le formulaire pré-rempli
   if(typeof switchTab === "function") switchTab("t-identity");
