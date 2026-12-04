@@ -6037,6 +6037,93 @@ function removeCurrentContractFromCalendar(){
 }
 (function(){ const b = document.getElementById("removeFromCalBtn"); if(b) b.addEventListener("click", removeCurrentContractFromCalendar); })();
 
+// ❌ Annuler un contrat (garde la réservation au calendrier mais la marque "annulée")
+function cancelCurrentContract(){
+  const fileName = (typeof currentContractFileName !== "undefined") ? currentContractFileName : "";
+  const nom  = ($("nom") && $("nom").value.trim()) || (currentContractData && currentContractData.nom) || "";
+  const dDeb = ($("dateDebut") && $("dateDebut").value) || "";
+  let b = (typeof linkedBookingId !== "undefined" && linkedBookingId) ? bookings.find(x => x.id === linkedBookingId) : null;
+  if(!b && fileName) b = bookings.find(x => (x.contracts || []).some(c => c && c.filename === fileName));
+  if(!b && nom && dDeb) b = bookings.find(x => (x.title || "").trim().toUpperCase() === nom.toUpperCase() && x.dateDebut === dDeb);
+  if(!b){ toast("Réservation introuvable. Vérifiez que le contrat est bien lié au calendrier.", "err"); return; }
+  if(b.annule){
+    toast("Ce contrat est déjà annulé.", "err"); return;
+  }
+  // Vérifier si des fonds ont été perçus
+  const paiements = b.paiements || [];
+  const paidPays = paiements.filter(p => p.status === "paid");
+  const paidAmount = paidPays.reduce((s,p) => s + (parseFloat(p.amount) || 0), 0);
+  let msg = "Annuler le contrat « " + (b.title || nom || "cette réservation") + " » ?\n\nLa réservation restera visible au calendrier (barrée en rouge) mais sera considérée comme annulée.";
+  if(paidAmount > 0){
+    msg += "\n\n⚠️ Des fonds ont été perçus (" + paidAmount.toFixed(2) + " €).\nLes paiements seront automatiquement passés en « Remboursé ».";
+  }
+  if(!confirm(msg)) return;
+  // Marquer comme annulé
+  b.annule = true;
+  b.annuleDate = new Date().toISOString().slice(0,10);
+  // Si des fonds ont été perçus, passer les paiements en "refunded"
+  if(paidAmount > 0){
+    paiements.forEach(p => { if(p.status === "paid") p.status = "refunded"; });
+    b.remboursement = { effectue: true, montant: paidAmount, date: b.annuleDate };
+  }
+  if(typeof saveBookings === "function") saveBookings();
+  if(typeof renderCalendar === "function") renderCalendar();
+  if(typeof renderBookings === "function") renderBookings();
+  if(typeof renderAllContracts === "function") renderAllContracts();
+  if(typeof pushToCloud === "function"){ try { pushToCloud(); } catch(_){} }
+  updateCancelledUI(b);
+  toast("❌ Contrat annulé." + (paidAmount > 0 ? " Paiements marqués « Remboursé » (" + paidAmount.toFixed(2) + " €)." : ""), "ok");
+}
+// ↩ Rétablir un contrat annulé
+function uncancelCurrentContract(){
+  const fileName = (typeof currentContractFileName !== "undefined") ? currentContractFileName : "";
+  const nom  = ($("nom") && $("nom").value.trim()) || (currentContractData && currentContractData.nom) || "";
+  const dDeb = ($("dateDebut") && $("dateDebut").value) || "";
+  let b = (typeof linkedBookingId !== "undefined" && linkedBookingId) ? bookings.find(x => x.id === linkedBookingId) : null;
+  if(!b && fileName) b = bookings.find(x => (x.contracts || []).some(c => c && c.filename === fileName));
+  if(!b && nom && dDeb) b = bookings.find(x => (x.title || "").trim().toUpperCase() === nom.toUpperCase() && x.dateDebut === dDeb);
+  if(!b) return;
+  if(!confirm("Rétablir le contrat « " + (b.title || nom) + " » ?\n\nLe statut « annulé » sera retiré. Les paiements ne seront pas modifiés.")) return;
+  delete b.annule;
+  delete b.annuleDate;
+  delete b.remboursement;
+  if(typeof saveBookings === "function") saveBookings();
+  if(typeof renderCalendar === "function") renderCalendar();
+  if(typeof renderBookings === "function") renderBookings();
+  if(typeof renderAllContracts === "function") renderAllContracts();
+  if(typeof pushToCloud === "function"){ try { pushToCloud(); } catch(_){} }
+  updateCancelledUI(null);
+  toast("↩ Contrat rétabli.", "ok");
+}
+// Met à jour l'affichage du bandeau "annulé" et du bouton
+function updateCancelledUI(b){
+  const cancelBtn = document.getElementById("cancelContractBtn");
+  const cancelledInfo = document.getElementById("cancelledInfo");
+  const refundInfo = document.getElementById("cancelledRefundInfo");
+  if(b && b.annule){
+    if(cancelBtn) cancelBtn.style.display = "none";
+    if(cancelledInfo) cancelledInfo.style.display = "block";
+    if(refundInfo){
+      let txt = "Annulé le " + (b.annuleDate || "—");
+      if(b.remboursement && b.remboursement.effectue){
+        txt += " · Remboursement : " + (b.remboursement.montant || 0).toFixed(2) + " €";
+      } else {
+        const paidAmount = (b.paiements || []).filter(p => p.status === "paid").reduce((s,p) => s + (parseFloat(p.amount) || 0), 0);
+        if(paidAmount > 0) txt += " · ⚠️ " + paidAmount.toFixed(2) + " € perçus (non remboursés)";
+        else txt += " · Aucun fonds perçu";
+      }
+      refundInfo.textContent = txt;
+    }
+  } else {
+    if(cancelBtn) cancelBtn.style.display = "";
+    if(cancelledInfo) cancelledInfo.style.display = "none";
+  }
+}
+(function(){
+  const cb = document.getElementById("cancelContractBtn"); if(cb) cb.addEventListener("click", cancelCurrentContract);
+  const ub = document.getElementById("uncancelContractBtn"); if(ub) ub.addEventListener("click", uncancelCurrentContract);
+})();
+
 let waFiles = [];
 function refreshWaLabel(){
   if(!waFiles.length){
