@@ -9945,8 +9945,7 @@ async function generateMyPOSLink(){
       SID:sid,WalletNumber:wallet,KeyIndex:keyIdx,Source:"NAP",
       ItemName:itemName,Currency:"EUR",Amount:amount,OrderID:orderId,
       URL_OK:urlOk,URL_Cancel:urlCancel,URL_Notify:urlNotify,
-      Note:note,ApplicationID:"",PartnerID:"",Signature:signature,
-      CustomerEmail:email
+      Note:note,ApplicationID:"",PartnerID:"",Signature:signature
     };
     const payload = btoa(unescape(encodeURIComponent(JSON.stringify(formData))));
     const link = baseUrl + "?d=" + payload;
